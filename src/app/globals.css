@@ -53,6 +53,7 @@
 }
 
 @theme inline {
+  --breakpoint-2k: 120rem;
   --font-serif: var(--font-instrument-serif);
   --font-sans: var(--font-hanken-grotesk);
   --font-mono: var(--font-red-hat-mono);

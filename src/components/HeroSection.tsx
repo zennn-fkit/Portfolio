@@ -24,20 +24,31 @@ const heroFloatCycles = [
 export function HeroSection() {
   const { profile } = cvData;
   const [fanned, setFanned] = useState(false);
-  const [isLg, setIsLg] = useState(true);
+  const [spreadScale, setSpreadScale] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
   const isHeroInView = useInView(sectionRef, { amount: 0.1 });
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const update = () => setIsLg(mq.matches);
+    const mqLg = window.matchMedia("(min-width: 1024px)");
+    const mq2xl = window.matchMedia("(min-width: 1536px)");
+    const mq2k = window.matchMedia("(min-width: 1920px)");
+    const update = () => {
+      if (mq2k.matches) setSpreadScale(1.28);
+      else if (mq2xl.matches) setSpreadScale(1.16);
+      else if (mqLg.matches) setSpreadScale(1);
+      else setSpreadScale(0.85);
+    };
     update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    mqLg.addEventListener("change", update);
+    mq2xl.addEventListener("change", update);
+    mq2k.addEventListener("change", update);
+    return () => {
+      mqLg.removeEventListener("change", update);
+      mq2xl.removeEventListener("change", update);
+      mq2k.removeEventListener("change", update);
+    };
   }, []);
-
-  const spreadScale = isLg ? 1 : 0.85;
   const githubPending = isPlaceholderUrl(profile.socials.github);
   const linkedinPending = isPlaceholderUrl(profile.socials.linkedin);
   const emailPending = isPlaceholderUrl(profile.socials.email);
@@ -58,9 +69,9 @@ export function HeroSection() {
       ref={sectionRef}
       id="profile"
       aria-labelledby="hero-heading"
-      className="relative overflow-x-clip px-4 pt-5 pb-12 sm:px-6 sm:pt-7 sm:pb-16"
+      className="relative overflow-x-clip px-4 pt-5 pb-12 sm:px-6 sm:pt-7 sm:pb-16 2xl:pt-10 2xl:pb-20 2k:pt-14 2k:pb-24"
     >
-      <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+      <div className="mx-auto flex max-w-4xl flex-col items-center text-center 2xl:max-w-5xl 2k:max-w-6xl">
         {/* Mobile Availability Pill */}
         <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:hidden">
           <span
@@ -73,7 +84,7 @@ export function HeroSection() {
         {/* Portrait-over-Fanned-Cards Stack */}
         <div
           data-in-view={isHeroInView ? "true" : "false"}
-          className="hero-stack relative mb-4 flex h-[250px] w-full max-w-[340px] items-end justify-center md:h-[276px] md:max-w-[820px]"
+          className="hero-stack relative mb-4 flex h-[250px] w-full max-w-[340px] items-end justify-center md:h-[276px] md:max-w-[820px] 2xl:mb-6 2xl:h-[304px] 2xl:max-w-[1040px] 2k:h-[324px] 2k:max-w-[1140px]"
           onMouseEnter={() => setFanned(true)}
           onMouseLeave={() => setFanned(false)}
           onFocus={() => setFanned(true)}
@@ -132,7 +143,7 @@ export function HeroSection() {
                     href="#projects"
                     onClick={() => handleCardSelect(card.targetCategory)}
                     aria-label={`${card.label}: ${card.metricLabel}. Filter Projects by ${card.targetCategory}`}
-                    className="hero-card-link group block h-[156px] w-[140px] rounded-2xl text-left"
+                    className="hero-card-link group block h-[156px] w-[140px] rounded-2xl text-left 2xl:h-[172px] 2xl:w-[156px] 2k:h-[182px] 2k:w-[166px]"
                   >
                     <div className="hero-card-float h-full w-full" style={floatStyle}>
                       <div className="hero-card-surface surface-card flex h-full w-full flex-col justify-between rounded-2xl p-3">
@@ -191,7 +202,7 @@ export function HeroSection() {
                 ? { duration: 0.01 }
                 : { type: "spring", stiffness: 260, damping: 24 }
             }
-            className="hero-portrait-shadow relative z-20 flex h-[250px] w-[225px] items-end justify-center sm:h-[276px] sm:w-[255px]"
+            className="hero-portrait-shadow relative z-20 flex h-[250px] w-[225px] items-end justify-center sm:h-[276px] sm:w-[255px] 2xl:h-[304px] 2xl:w-[280px] 2k:h-[324px] 2k:w-[298px]"
           >
             {profile.photoUrl ? (
               <Image
@@ -220,7 +231,7 @@ export function HeroSection() {
         {/* Editorial Display H1 with Inline Frosted Keyword Pill (Glass Surface 1 of 2) */}
         <h1
           id="hero-heading"
-          className="font-editorial max-w-4xl text-[2.5rem] leading-[1.06] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[3.5rem] lg:text-[4.25rem]"
+          className="font-editorial max-w-4xl text-[2.5rem] leading-[1.06] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[3.5rem] lg:text-[4.25rem] 2xl:max-w-5xl 2xl:text-[5rem] 2k:text-[5.5rem]"
         >
           {profile.headlineStart}{" "}
           <span
@@ -237,7 +248,7 @@ export function HeroSection() {
         </h1>
 
         {/* Concise Bio */}
-        <p className="mt-3.5 max-w-[60ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+        <p className="mt-3.5 max-w-[60ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base 2xl:mt-4 2xl:text-[1.0625rem]">
           {profile.bio}
         </p>
 

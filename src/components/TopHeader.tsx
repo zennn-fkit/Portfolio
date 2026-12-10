@@ -158,7 +158,7 @@ export function TopHeader() {
     <>
       <header className="no-print relative z-30 w-full">
         {/* Editorial Top Meta Strip */}
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6 2xl:max-w-[1320px] 2k:max-w-[1440px]">
           <div className="font-mono-code text-xs tracking-tight text-[var(--text-secondary)] tabular-nums">
             {clockText}
           </div>
@@ -207,7 +207,7 @@ export function TopHeader() {
       </header>
 
       {/* Sticky Floating Navigation Pill (Direct sibling of <main> so sticky holds on scroll) */}
-      <div className="no-print sticky top-3 z-40 mx-auto w-full max-w-4xl px-4 sm:px-6">
+      <div className="no-print sticky top-3 z-40 mx-auto w-full max-w-4xl px-4 sm:px-6 2xl:max-w-[960px] 2k:max-w-[1040px]">
         {mobileOpen && (
           <div
             aria-hidden="true"

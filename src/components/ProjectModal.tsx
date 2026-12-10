@@ -102,7 +102,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             exit={{ opacity: 0, scale: 0.96, y: 6 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="surface-card max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 sm:p-6"
+            className="surface-card max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 sm:p-6 2xl:max-w-3xl 2xl:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

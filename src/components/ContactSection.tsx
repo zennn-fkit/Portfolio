@@ -143,25 +143,25 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="px-4 py-14 sm:px-6 sm:py-20"
+      className="px-4 py-14 sm:px-6 sm:py-20 2xl:py-24 2k:py-28"
     >
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-[1320px] 2k:max-w-[1440px]">
         <div role="status" aria-live="polite" className="sr-only">
           {copyFeedback}
         </div>
 
-        <div className="mb-8">
+        <div className="mb-8 2xl:mb-10">
           <h2
             id="contact-heading"
-            className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl"
+            className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
           >
             Let&apos;s Work Together
           </h2>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-6 lg:grid-cols-12 2xl:gap-8">
           {/* Left: Safe Public Channels */}
-          <div className="surface-card min-w-0 flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5">
+          <div className="surface-card min-w-0 flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5 2xl:p-9">
             <div className="space-y-5">
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 Open to telecommunication, network, embedded IoT, and DevOps internships, laboratory collaborations, and infrastructure projects.
@@ -287,7 +287,7 @@ export function ContactSection() {
           </div>
 
           {/* Right: Validated Message Composer */}
-          <div className="surface-card min-w-0 rounded-3xl p-6 sm:p-8 lg:col-span-7">
+          <div className="surface-card min-w-0 rounded-3xl p-6 sm:p-8 lg:col-span-7 2xl:p-9">
             {prepared ? (
               <div
                 role="status"

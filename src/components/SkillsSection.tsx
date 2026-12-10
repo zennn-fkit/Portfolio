@@ -28,14 +28,14 @@ export function SkillsSection() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="px-4 py-14 sm:px-6 sm:py-20"
+      className="px-4 py-14 sm:px-6 sm:py-20 2xl:py-24 2k:py-28"
     >
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+      <div className="mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-[1320px] 2k:max-w-[1440px]">
+        <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end 2xl:mb-10">
           <div>
             <h2
               id="skills-heading"
-              className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl"
+              className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
             >
               Technical & Core Capabilities
             </h2>
@@ -76,7 +76,7 @@ export function SkillsSection() {
         </div>
 
         <div
-          className={`items-start gap-5 lg:grid-cols-3 ${
+          className={`items-start gap-5 lg:grid-cols-3 2xl:gap-7 ${
             selected === "All" ? "grid" : "hidden print:grid"
           }`}
         >
@@ -146,7 +146,7 @@ export function SkillsSection() {
                 {filtered.length} skills
               </span>
             </div>
-            <ul className="grid gap-x-8 sm:grid-cols-2">
+            <ul className="grid gap-x-8 sm:grid-cols-2 2xl:grid-cols-3">
               {filtered.map((skill) => {
                 const isCore = skill.level === "Core";
                 return (

@@ -204,20 +204,20 @@ export function ExperienceSection() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="px-4 py-14 sm:px-6 sm:py-20"
+      className="px-4 py-14 sm:px-6 sm:py-20 2xl:py-24 2k:py-28"
     >
       <div
         ref={trackRef}
-        className={`mx-auto max-w-5xl ${
-          useStickyTrack ? "min-h-[230vh]" : ""
+        className={`mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-[1320px] 2k:max-w-[1440px] ${
+          useStickyTrack ? "min-h-[min(230vh,1900px)]" : ""
         }`}
       >
         <div className={useStickyTrack ? "sticky top-20 sm:top-24" : ""}>
-          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end 2xl:mb-8">
             <div>
               <h2
                 id="experience-heading"
-                className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl"
+                className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
               >
                 Work & Field Experience
               </h2>

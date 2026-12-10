@@ -79,13 +79,13 @@ export function EducationSection() {
     <section
       id="education"
       aria-labelledby="education-heading"
-      className="px-4 py-14 sm:px-6 sm:py-20"
+      className="px-4 py-14 sm:px-6 sm:py-20 2xl:py-24 2k:py-28"
     >
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-[1320px] 2k:max-w-[1440px]">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end 2xl:mb-10">
           <h2
             id="education-heading"
-            className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl"
+            className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
           >
             Academic Foundation
           </h2>
