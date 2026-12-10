@@ -5,7 +5,11 @@ import Image from "next/image";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, FileDown, Mail } from "lucide-react";
 import { cvData, isPlaceholderUrl, type ProjectCategory } from "@/data/cv";
-import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
+import {
+  GitHubIcon,
+  InstagramIcon,
+  LinkedInIcon,
+} from "@/components/BrandIcons";
 
 const fanTransforms = [
   { baseRotate: -7, hoverRotate: -10, baseX: -324, hoverX: -340, baseY: 22 },
@@ -34,8 +38,8 @@ export function HeroSection() {
     const mq2xl = window.matchMedia("(min-width: 1536px)");
     const mq2k = window.matchMedia("(min-width: 1920px)");
     const update = () => {
-      if (mq2k.matches) setSpreadScale(1.28);
-      else if (mq2xl.matches) setSpreadScale(1.16);
+      if (mq2k.matches) setSpreadScale(1.32);
+      else if (mq2xl.matches) setSpreadScale(1.18);
       else if (mqLg.matches) setSpreadScale(1);
       else setSpreadScale(0.85);
     };
@@ -51,6 +55,7 @@ export function HeroSection() {
   }, []);
   const githubPending = isPlaceholderUrl(profile.socials.github);
   const linkedinPending = isPlaceholderUrl(profile.socials.linkedin);
+  const instagramPending = isPlaceholderUrl(profile.socials.instagram);
   const emailPending = isPlaceholderUrl(profile.socials.email);
 
   const handleCardSelect = (targetCategory: ProjectCategory) => {
@@ -69,11 +74,11 @@ export function HeroSection() {
       ref={sectionRef}
       id="profile"
       aria-labelledby="hero-heading"
-      className="relative overflow-x-clip px-4 pt-5 pb-12 sm:px-6 sm:pt-7 sm:pb-16 2xl:pt-10 2xl:pb-20 2k:pt-14 2k:pb-24"
+      className="relative flex min-h-[calc(100svh-7.625rem)] flex-col justify-center overflow-x-clip px-4 py-5 sm:px-6 sm:py-8 lg:py-10 2xl:py-14 2k:py-16"
     >
-      <div className="mx-auto flex max-w-4xl flex-col items-center text-center 2xl:max-w-5xl 2k:max-w-6xl">
+      <div className="mx-auto flex w-full max-w-4xl flex-col items-center text-center 2xl:max-w-5xl 2k:max-w-6xl">
         {/* Mobile Availability Pill */}
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:hidden">
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:hidden">
           <span
             aria-hidden="true"
             className="h-2 w-2 rounded-full bg-[var(--accent-signal)]"
@@ -84,7 +89,7 @@ export function HeroSection() {
         {/* Portrait-over-Fanned-Cards Stack */}
         <div
           data-in-view={isHeroInView ? "true" : "false"}
-          className="hero-stack relative mb-4 flex h-[250px] w-full max-w-[340px] items-end justify-center md:h-[276px] md:max-w-[820px] 2xl:mb-6 2xl:h-[304px] 2xl:max-w-[1040px] 2k:h-[324px] 2k:max-w-[1140px]"
+          className="hero-stack relative mb-4 flex h-[clamp(220px,30svh,296px)] w-full max-w-[340px] items-end justify-center sm:h-[268px] md:mb-5 md:h-[clamp(260px,31svh,360px)] md:max-w-[820px] 2xl:mb-6 2xl:max-w-[1040px] 2k:max-w-[1160px]"
           onMouseEnter={() => setFanned(true)}
           onMouseLeave={() => setFanned(false)}
           onFocus={() => setFanned(true)}
@@ -143,7 +148,7 @@ export function HeroSection() {
                     href="#projects"
                     onClick={() => handleCardSelect(card.targetCategory)}
                     aria-label={`${card.label}: ${card.metricLabel}. Filter Projects by ${card.targetCategory}`}
-                    className="hero-card-link group block h-[156px] w-[140px] rounded-2xl text-left 2xl:h-[172px] 2xl:w-[156px] 2k:h-[182px] 2k:w-[166px]"
+                    className="hero-card-link group block h-[156px] w-[140px] rounded-2xl text-left md:h-[clamp(150px,18svh,200px)] md:w-[clamp(135px,16.2svh,180px)]"
                   >
                     <div className="hero-card-float h-full w-full" style={floatStyle}>
                       <div className="hero-card-surface surface-card flex h-full w-full flex-col justify-between rounded-2xl p-3">
@@ -202,7 +207,7 @@ export function HeroSection() {
                 ? { duration: 0.01 }
                 : { type: "spring", stiffness: 260, damping: 24 }
             }
-            className="hero-portrait-shadow relative z-20 flex h-[250px] w-[225px] items-end justify-center sm:h-[276px] sm:w-[255px] 2xl:h-[304px] 2xl:w-[280px] 2k:h-[324px] 2k:w-[298px]"
+            className="hero-portrait-shadow relative z-20 flex h-[clamp(220px,30svh,296px)] w-[clamp(200px,27.3svh,270px)] items-end justify-center sm:h-[268px] sm:w-[248px] md:h-[clamp(260px,31svh,360px)] md:w-[clamp(240px,28.6svh,332px)]"
           >
             {profile.photoUrl ? (
               <Image
@@ -223,7 +228,7 @@ export function HeroSection() {
         </div>
 
         {/* Academic Identifier */}
-        <p className="font-mono-code mb-2 text-xs tracking-wide text-[var(--text-secondary)]">
+        <p className="font-mono-code mb-2 text-xs tracking-wide text-[var(--text-secondary)] md:mb-3 2xl:text-[0.8125rem]">
           {profile.fullName} / NIM {profile.nim}
           {profile.course ? ` / ${profile.course}` : ""}
         </p>
@@ -231,7 +236,7 @@ export function HeroSection() {
         {/* Editorial Display H1 with Inline Frosted Keyword Pill (Glass Surface 1 of 2) */}
         <h1
           id="hero-heading"
-          className="font-editorial max-w-4xl text-[2.5rem] leading-[1.06] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[3.5rem] lg:text-[4.25rem] 2xl:max-w-5xl 2xl:text-[5rem] 2k:text-[5.5rem]"
+          className="font-editorial max-w-4xl text-[clamp(2.25rem,9vw,3rem)] leading-[1.06] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[3.5rem] lg:text-[clamp(3.75rem,5.2vw,5.75rem)] 2xl:max-w-5xl 2k:max-w-6xl"
         >
           {profile.headlineStart}{" "}
           <span
@@ -248,12 +253,12 @@ export function HeroSection() {
         </h1>
 
         {/* Concise Bio */}
-        <p className="mt-3.5 max-w-[60ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base 2xl:mt-4 2xl:text-[1.0625rem]">
+        <p className="mt-3.5 max-w-[60ch] text-[clamp(0.9375rem,3.6vw,1.0625rem)] leading-relaxed text-[var(--text-secondary)] sm:mt-4 sm:text-base 2xl:mt-5 2xl:text-[1.125rem]">
           {profile.bio}
         </p>
 
         {/* Primary & Secondary CTAs (Above the fold on 1440x900) */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6 2xl:mt-7">
           <a
             href="#projects"
             className="inline-flex min-h-[44px] items-center justify-center rounded-full px-6 text-sm font-semibold transition-transform hover:-translate-y-0.5"
@@ -276,54 +281,58 @@ export function HeroSection() {
           </button>
         </div>
 
-        {/* Circular Social Links (Omit pending URLs to avoid hijacking navigation) */}
-        {(!githubPending || !linkedinPending || !emailPending) && (
-          <div className="mt-4 flex items-center justify-center gap-3">
-            {!githubPending && (
-              <a
-                href={profile.socials.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub profile"
-                className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
-              >
-                <GitHubIcon className="h-4 w-4" />
-              </a>
-            )}
+        {/* Circular Social Links */}
+        <div className="mt-4 flex items-center justify-center gap-3 sm:mt-5">
+          <a
+            href={githubPending ? "#contact" : profile.socials.github}
+            target={githubPending ? undefined : "_blank"}
+            rel={githubPending ? undefined : "noopener noreferrer"}
+            aria-label="GitHub profile"
+            className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
+          >
+            <GitHubIcon className="h-4 w-4" />
+          </a>
 
-            {!linkedinPending && (
-              <a
-                href={profile.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn profile"
-                className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
-              >
-                <LinkedInIcon className="h-4 w-4" />
-              </a>
-            )}
+          <a
+            href={linkedinPending ? "#contact" : profile.socials.linkedin}
+            target={linkedinPending ? undefined : "_blank"}
+            rel={linkedinPending ? undefined : "noopener noreferrer"}
+            aria-label="LinkedIn profile"
+            className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
+          >
+            <LinkedInIcon className="h-4 w-4" />
+          </a>
 
-            {!emailPending && (
-              <a
-                href={`mailto:${profile.socials.email}`}
-                aria-label="Send email"
-                className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
-              >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-              </a>
-            )}
-          </div>
-        )}
+          <a
+            href={instagramPending ? "#contact" : profile.socials.instagram}
+            target={instagramPending ? undefined : "_blank"}
+            rel={instagramPending ? undefined : "noopener noreferrer"}
+            aria-label="Instagram profile"
+            className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
+          >
+            <InstagramIcon className="h-4 w-4" />
+          </a>
+
+          {!emailPending && (
+            <a
+              href={`mailto:${profile.socials.email}`}
+              aria-label="Send email"
+              className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
+        </div>
 
         {/* Mobile & Small-Tablet Technical Preview Strip (F5: visible below md) */}
-        <div className="hero-mobile-cards mt-6 grid w-full grid-cols-2 gap-2.5 md:hidden">
+        <div className="hero-mobile-cards mt-6 grid w-full grid-cols-2 gap-3 sm:mt-7 md:hidden">
           {profile.fannedCards.map((card) => (
             <a
               key={card.id}
               href="#projects"
               onClick={() => handleCardSelect(card.targetCategory)}
               aria-label={`${card.label}: ${card.metricLabel}. Filter Projects by ${card.targetCategory}`}
-              className="surface-card interactive-card flex flex-col justify-between rounded-2xl p-3 text-left"
+              className="surface-card interactive-card flex flex-col justify-between rounded-2xl p-3.5 py-4 text-left"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono-code text-xs text-[var(--accent-signal)]">

@@ -1,9 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, RotateCcw, Search } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Search,
+} from "lucide-react";
 import { cvData, type ProjectCategory, type ProjectItem } from "@/data/cv";
 import { NetworkDiagram } from "@/components/NetworkDiagrams";
 import { ProjectModal } from "@/components/ProjectModal";
@@ -26,6 +32,10 @@ export function ProjectsSection() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | ProjectCategory>("All");
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
 
   const handleCloseModal = useCallback(() => {
     setActiveProject(null);
@@ -90,17 +100,53 @@ export function ProjectsSection() {
     syncCategoryUrl("All");
   };
 
+  const updateScrollState = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) {
+      setCanScrollPrev(false);
+      setCanScrollNext(false);
+      return;
+    }
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setCanScrollPrev(el.scrollLeft > 4);
+    setCanScrollNext(maxScroll > 4 && el.scrollLeft < maxScroll - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollTo({ left: 0, behavior: "auto" });
+    const frameId = window.requestAnimationFrame(updateScrollState);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [category, normalizedQuery, filtered.length, updateScrollState]);
+
+  useEffect(() => {
+    window.addEventListener("resize", updateScrollState);
+    return () => window.removeEventListener("resize", updateScrollState);
+  }, [updateScrollState]);
+
+  const scrollTrack = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const firstCard = el.querySelector<HTMLElement>("article");
+    const step = firstCard ? firstCard.offsetWidth + 20 : 380;
+    el.scrollBy({
+      left: direction * step,
+      behavior: reduced ? "auto" : "smooth",
+    });
+  };
+
   return (
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="px-4 py-14 sm:px-6 sm:py-20 2xl:py-24 2k:py-28"
+      className="px-4 py-12 sm:px-6 sm:py-16 md:flex md:min-h-[calc(100svh-5.5rem)] md:flex-col md:justify-center md:py-20 2xl:py-24 2k:py-28"
     >
-      <div className="mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-[1320px] 2k:max-w-[1440px]">
-        <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end 2xl:mb-10">
+      <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] 2k:max-w-[1520px]">
+        <div className="mb-7 flex flex-col items-start justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end lg:mb-10 2xl:mb-12">
           <h2
             id="projects-heading"
-            className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
+            className="font-editorial text-[clamp(2.125rem,8vw,2.75rem)] tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl lg:text-[clamp(3rem,3.6vw,4.25rem)]"
           >
             A Glimpse of My Craft
           </h2>
@@ -162,11 +208,41 @@ export function ProjectsSection() {
           </div>
         </div>
 
-        <p role="status" aria-live="polite" className="sr-only">
-          Showing {filtered.length} of {cvData.projects.length} projects
-        </p>
+        <div className="no-print mb-4 flex items-center justify-between gap-4">
+          <p
+            role="status"
+            aria-live="polite"
+            className="font-mono-code text-xs tabular-nums text-[var(--text-secondary)]"
+          >
+            {filtered.length} {filtered.length === 1 ? "project" : "projects"}
+            {category !== "All" ? ` · ${category}` : ""}
+          </p>
 
-        {/* Project Grid or Explicit Empty State (R-27) */}
+          {filtered.length > 0 && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollTrack(-1)}
+                disabled={!canScrollPrev}
+                aria-label="Scroll projects left"
+                className="surface-card inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollTrack(1)}
+                disabled={!canScrollNext}
+                aria-label="Scroll projects right"
+                className="surface-card inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Project Horizontal Track or Explicit Empty State (R-27) */}
         {filtered.length === 0 ? (
           <div className="no-print surface-card flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center">
             <p className="font-editorial text-2xl text-[var(--text-primary)]">
@@ -191,19 +267,36 @@ export function ProjectsSection() {
           </div>
         ) : (
           <motion.div
-            layout
-            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:gap-7"
+            ref={trackRef}
+            onScroll={updateScrollState}
+            tabIndex={0}
+            aria-label="Projects horizontal list"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") {
+                e.preventDefault();
+                scrollTrack(1);
+              } else if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                scrollTrack(-1);
+              }
+            }}
+            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-[var(--accent-signal)] focus-visible:outline-offset-2 2xl:gap-7 print:grid print:grid-cols-3 print:overflow-visible print:pb-0"
           >
             <AnimatePresence mode="popLayout">
               {filtered.map((project) => (
                 <motion.article
                   key={project.id}
-                  layout
-                  initial={{ opacity: 0, y: 12 }}
+                  layout={!reduced}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.22 }}
-                  className="surface-card interactive-card group relative flex flex-col justify-between rounded-2xl p-5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--accent-signal)] has-[:focus-visible]:outline-offset-2"
+                  exit={
+                    reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }
+                  }
+                  transition={{
+                    duration: reduced ? 0.12 : 0.22,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="surface-card interactive-card group relative flex w-[84vw] max-w-[340px] shrink-0 snap-start flex-col justify-between rounded-2xl p-5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--accent-signal)] has-[:focus-visible]:outline-offset-2 sm:w-[360px] sm:max-w-none lg:w-[380px] 2xl:w-[400px] print:w-auto"
                 >
                   <div>
                     {/* Technical Schematic Header */}
@@ -277,7 +370,10 @@ export function ProjectsSection() {
                       className="surface-subtle inline-flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors group-hover:border-[var(--border-strong)]"
                     >
                       <span>Inspect Architecture</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
                     </span>
                   </div>
                 </motion.article>

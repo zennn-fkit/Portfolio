@@ -18,9 +18,9 @@ export function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="px-4 py-14 sm:px-6 sm:py-20 2xl:py-24 2k:py-28"
+      className="px-4 py-12 sm:px-6 sm:py-16 md:flex md:min-h-[calc(100svh-5.5rem)] md:flex-col md:justify-center md:py-20 2xl:py-24 2k:py-28"
     >
-      <div className="mx-auto grid max-w-5xl gap-9 xl:max-w-6xl lg:grid-cols-12 lg:items-center 2xl:max-w-[1320px] 2xl:gap-14 2k:max-w-[1440px]">
+      <div className="mx-auto grid w-full max-w-5xl gap-9 xl:max-w-6xl lg:grid-cols-12 lg:items-center 2xl:max-w-[1360px] 2xl:gap-16 2k:max-w-[1520px]">
         <motion.div
           className="lg:col-span-5"
           initial={revealInitial}
@@ -30,7 +30,7 @@ export function AboutSection() {
         >
           <h2
             id="about-heading"
-            className="font-editorial text-4xl leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
+            className="font-editorial text-[clamp(2.125rem,8vw,2.75rem)] leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl lg:text-[clamp(3rem,3.6vw,4.25rem)]"
           >
             {about.headingStart}{" "}
             <span className="underline decoration-[var(--accent-signal)] decoration-2 underline-offset-8">
@@ -38,7 +38,7 @@ export function AboutSection() {
             </span>
           </h2>
 
-          <div className="mt-5 max-w-[56ch] space-y-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+          <div className="mt-5 max-w-[56ch] space-y-4 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)] sm:text-base 2xl:mt-6 2xl:text-[1.0625rem] 2k:text-lg">
             {about.paragraphs.map((paragraph, idx) => (
               <p key={idx}>{paragraph}</p>
             ))}
@@ -55,7 +55,7 @@ export function AboutSection() {
           {about.pillars.map((pillar) => (
             <article
               key={pillar.label}
-              className="relative px-[1.375rem] py-[1.125rem] 2xl:px-7 2xl:py-5"
+              className="relative px-5 py-5 sm:px-[1.375rem] sm:py-[1.125rem] 2xl:px-8 2xl:py-7 2k:py-8"
             >
               <div className="flex items-center gap-2">
                 <span
@@ -69,7 +69,7 @@ export function AboutSection() {
               <h3 className="mt-1.5 text-base font-semibold text-[var(--text-primary)]">
                 {pillar.title}
               </h3>
-              <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-[var(--text-secondary)] 2xl:mt-1.5 2xl:text-[0.9375rem]">
                 {pillar.description}
               </p>
             </article>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, Mail, MapPin, Send } from "lucide-react";
 import { cvData, isPlaceholderUrl } from "@/data/cv";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
@@ -13,6 +14,7 @@ interface FormErrors {
 
 export function ContactSection() {
   const { contact } = cvData;
+  const reduced = useReducedMotion();
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState("");
@@ -143,25 +145,25 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="px-4 py-14 sm:px-6 sm:py-20 2xl:py-24 2k:py-28"
+      className="px-4 py-12 sm:px-6 sm:py-16 md:flex md:min-h-[calc(100svh-10rem)] md:flex-col md:justify-center md:py-20 2xl:py-24 2k:py-28"
     >
-      <div className="mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-[1320px] 2k:max-w-[1440px]">
+      <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] 2k:max-w-[1520px]">
         <div role="status" aria-live="polite" className="sr-only">
           {copyFeedback}
         </div>
 
-        <div className="mb-8 2xl:mb-10">
+        <div className="mb-7 sm:mb-8 lg:mb-10 2xl:mb-12">
           <h2
             id="contact-heading"
-            className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
+            className="font-editorial text-[clamp(2.125rem,8vw,2.75rem)] tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl lg:text-[clamp(3rem,3.6vw,4.25rem)]"
           >
             Let&apos;s Work Together
           </h2>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12 2xl:gap-8">
+        <div className="grid gap-6 lg:grid-cols-12 2xl:gap-8 2k:gap-10">
           {/* Left: Safe Public Channels */}
-          <div className="surface-card min-w-0 flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5 2xl:p-9">
+          <div className="surface-card min-w-0 flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5 2xl:p-10 2k:p-11">
             <div className="space-y-5">
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 Open to telecommunication, network, embedded IoT, and DevOps internships, laboratory collaborations, and infrastructure projects.
@@ -181,18 +183,32 @@ export function ContactSection() {
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
                   >
                     {copiedEmail ? (
-                      <>
+                      <motion.span
+                        key="email-copied"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.14 }}
+                        className="inline-flex items-center gap-2"
+                      >
                         <Check
                           className="h-3.5 w-3.5 text-[var(--accent-signal)]"
                           aria-hidden="true"
                         />
                         <span>Copied</span>
-                      </>
+                      </motion.span>
                     ) : (
-                      <>
+                      <motion.span
+                        key="email-copy"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.14 }}
+                        className="inline-flex items-center gap-2"
+                      >
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Copy Email</span>
-                      </>
+                      </motion.span>
                     )}
                   </button>
 
@@ -287,13 +303,22 @@ export function ContactSection() {
           </div>
 
           {/* Right: Validated Message Composer */}
-          <div className="surface-card min-w-0 rounded-3xl p-6 sm:p-8 lg:col-span-7 2xl:p-9">
-            {prepared ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="flex h-full flex-col items-start justify-center space-y-4 py-4"
-              >
+          <div className="surface-card min-w-0 rounded-3xl p-6 sm:p-8 lg:col-span-7 2xl:p-10 2k:p-11">
+            <AnimatePresence mode="wait" initial={false}>
+              {prepared ? (
+                <motion.div
+                  key="prepared"
+                  role="status"
+                  aria-live="polite"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{
+                    duration: reduced ? 0.12 : 0.22,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="flex h-full flex-col items-start justify-center space-y-4 py-4"
+                >
                 <div
                   className="inline-flex h-12 w-12 items-center justify-center rounded-full"
                   style={{
@@ -342,18 +367,32 @@ export function ContactSection() {
                     className="surface-subtle inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
                   >
                     {copiedMessage ? (
-                      <>
+                      <motion.span
+                        key="msg-copied"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.14 }}
+                        className="inline-flex items-center gap-2"
+                      >
                         <Check
                           className="h-4 w-4 text-[var(--accent-signal)]"
                           aria-hidden="true"
                         />
                         <span>Copied Message</span>
-                      </>
+                      </motion.span>
                     ) : (
-                      <>
+                      <motion.span
+                        key="msg-copy"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.14 }}
+                        className="inline-flex items-center gap-2"
+                      >
                         <Copy className="h-4 w-4" aria-hidden="true" />
                         <span>Copy Message</span>
-                      </>
+                      </motion.span>
                     )}
                   </button>
                   <button
@@ -380,9 +419,21 @@ export function ContactSection() {
                     {copyError}
                   </p>
                 )}
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="form"
+                  onSubmit={handleSubmit}
+                  noValidate
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{
+                    duration: reduced ? 0.12 : 0.2,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="space-y-4"
+                >
                 <div>
                   <label
                     htmlFor="contact-name"
@@ -420,16 +471,22 @@ export function ContactSection() {
                     }}
                     className="surface-subtle min-h-[44px] w-full rounded-xl px-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
-                  {errors.name && (
-                    <p
-                      id="contact-name-error"
-                      role="alert"
-                      style={{ color: "var(--text-error)" }}
-                      className="mt-1.5 text-xs font-medium"
-                    >
-                      {errors.name}
-                    </p>
-                  )}
+                  <AnimatePresence>
+                    {errors.name && (
+                      <motion.p
+                        id="contact-name-error"
+                        role="alert"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.15 }}
+                        style={{ color: "var(--text-error)" }}
+                        className="mt-1.5 text-xs font-medium"
+                      >
+                        {errors.name}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <div>
@@ -469,16 +526,22 @@ export function ContactSection() {
                     }}
                     className="surface-subtle min-h-[44px] w-full rounded-xl px-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
-                  {errors.email && (
-                    <p
-                      id="contact-email-error"
-                      role="alert"
-                      style={{ color: "var(--text-error)" }}
-                      className="mt-1.5 text-xs font-medium"
-                    >
-                      {errors.email}
-                    </p>
-                  )}
+                  <AnimatePresence>
+                    {errors.email && (
+                      <motion.p
+                        id="contact-email-error"
+                        role="alert"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.15 }}
+                        style={{ color: "var(--text-error)" }}
+                        className="mt-1.5 text-xs font-medium"
+                      >
+                        {errors.email}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <div>
@@ -517,16 +580,22 @@ export function ContactSection() {
                     }}
                     className="surface-subtle w-full rounded-xl p-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
-                  {errors.message && (
-                    <p
-                      id="contact-message-error"
-                      role="alert"
-                      style={{ color: "var(--text-error)" }}
-                      className="mt-1.5 text-xs font-medium"
-                    >
-                      {errors.message}
-                    </p>
-                  )}
+                  <AnimatePresence>
+                    {errors.message && (
+                      <motion.p
+                        id="contact-message-error"
+                        role="alert"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.15 }}
+                        style={{ color: "var(--text-error)" }}
+                        className="mt-1.5 text-xs font-medium"
+                      >
+                        {errors.message}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
@@ -545,8 +614,9 @@ export function ContactSection() {
                     Prepares a formatted email draft to copy or open in your mail app (static site, no backend).
                   </p>
                 </div>
-              </form>
-            )}
+                </motion.form>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

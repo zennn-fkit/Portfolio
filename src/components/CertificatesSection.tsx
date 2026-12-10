@@ -1,9 +1,12 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { Award, ExternalLink } from "lucide-react";
 import { cvData, isPlaceholderUrl } from "@/data/cv";
 
 export function CertificatesSection() {
+  const reduced = useReducedMotion();
+
   return (
     <section
       id="certificates"
@@ -25,11 +28,19 @@ export function CertificatesSection() {
 
         {/* Structured Credential Ledger */}
         <div className="surface-card divide-y divide-[var(--border-hairline)] rounded-2xl">
-          {cvData.certificates.map((cert) => {
+          {cvData.certificates.map((cert, idx) => {
             const verifyPending = isPlaceholderUrl(cert.verifyUrl);
             return (
-              <article
+              <motion.article
                 key={cert.id}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: reduced ? 0.12 : 0.24,
+                  delay: reduced ? 0 : Math.min(idx * 0.05, 0.2),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className="print-item flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6 2xl:p-7"
               >
                 <div className="min-w-0 flex-1">
@@ -62,10 +73,13 @@ export function CertificatesSection() {
                       href={cert.verifyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="surface-subtle inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+                      className="surface-subtle group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
                     >
                       <span>Verify Credential</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ExternalLink
+                        className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
                     </a>
                   ) : (
                     <span className="inline-flex min-h-[44px] items-center font-mono-code text-xs text-[var(--text-secondary)]">
@@ -73,7 +87,7 @@ export function CertificatesSection() {
                     </span>
                   )}
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

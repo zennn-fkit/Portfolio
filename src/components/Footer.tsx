@@ -1,3 +1,4 @@
+import { ArrowUp } from "lucide-react";
 import { cvData } from "@/data/cv";
 
 export function Footer() {
@@ -11,9 +12,13 @@ export function Footer() {
           <span className="font-mono-code">Next.js + Framer Motion</span>
           <a
             href="#profile"
-            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:decoration-[var(--accent-signal)]"
           >
-            Back to top
+            <span>Back to top</span>
+            <ArrowUp
+              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </a>
         </div>
       </div>

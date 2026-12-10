@@ -79,13 +79,13 @@ export function EducationSection() {
     <section
       id="education"
       aria-labelledby="education-heading"
-      className="px-4 py-14 sm:px-6 sm:py-20 2xl:py-24 2k:py-28"
+      className="px-4 py-12 sm:px-6 sm:py-16 md:flex md:min-h-[calc(100svh-5.5rem)] md:flex-col md:justify-center md:py-20 2xl:py-24 2k:py-28"
     >
-      <div className="mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-[1320px] 2k:max-w-[1440px]">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end 2xl:mb-10">
+      <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] 2k:max-w-[1520px]">
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end lg:mb-10 2xl:mb-12">
           <h2
             id="education-heading"
-            className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
+            className="font-editorial text-[clamp(2.125rem,8vw,2.75rem)] tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl lg:text-[clamp(3rem,3.6vw,4.25rem)]"
           >
             Academic Foundation
           </h2>
@@ -108,7 +108,7 @@ export function EducationSection() {
               return (
                 <article
                   key={edu.id}
-                  className="surface-card interactive-card print-item relative rounded-2xl p-6 sm:p-7"
+                  className="surface-card interactive-card print-item relative rounded-2xl p-6 sm:p-7 2xl:p-9 2k:p-10"
                 >
                   <span
                     aria-hidden="true"

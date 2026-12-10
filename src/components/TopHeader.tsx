@@ -32,6 +32,8 @@ export function TopHeader() {
   const [clockText, setClockText] = useState("WIB --:-- (GMT+7)");
   const [activeId, setActiveId] = useState("profile");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
 
@@ -100,6 +102,49 @@ export function TopHeader() {
       window.removeEventListener("resize", onScrollOrResize);
     };
   }, []);
+
+  useEffect(() => {
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+    let rafId = 0;
+
+    const updateNavVisibility = () => {
+      rafId = 0;
+      if (mobileOpen) {
+        setNavVisible(true);
+        return;
+      }
+
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= 72) {
+        setNavVisible(true);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      if (delta > 8) {
+        setNavVisible(false);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -6) {
+        setNavVisible(true);
+        lastScrollYRef.current = currentY;
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateNavVisibility);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [mobileOpen]);
+
+  const isNavShown = navVisible || mobileOpen;
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -207,7 +252,11 @@ export function TopHeader() {
       </header>
 
       {/* Sticky Floating Navigation Pill (Direct sibling of <main> so sticky holds on scroll) */}
-      <div className="no-print sticky top-3 z-40 mx-auto w-full max-w-4xl px-4 sm:px-6 2xl:max-w-[960px] 2k:max-w-[1040px]">
+      <div
+        className={`no-print sticky top-3 z-40 mx-auto w-full max-w-4xl px-4 sm:px-6 2xl:max-w-[960px] 2k:max-w-[1040px] ${
+          isNavShown ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
         {mobileOpen && (
           <div
             aria-hidden="true"
@@ -221,7 +270,11 @@ export function TopHeader() {
 
         <nav
           aria-label="Primary sections"
-          className="relative z-40 flex items-center justify-between rounded-full border px-2 py-1 backdrop-blur-md transition-colors"
+          className={`relative z-40 flex items-center justify-between rounded-full border px-2 py-1 backdrop-blur-md transition-[transform,opacity,background-color,border-color] duration-300 ease-out motion-reduce:transition-none focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100 ${
+            isNavShown
+              ? "pointer-events-auto translate-y-0 opacity-100"
+              : "pointer-events-none -translate-y-[calc(100%+1.25rem)] opacity-0"
+          }`}
           style={{
             backgroundColor: "var(--nav-glass-bg)",
             borderColor: "var(--nav-glass-border)",

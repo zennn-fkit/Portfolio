@@ -39,6 +39,7 @@ export interface ProfileData {
   socials: {
     github: string;
     linkedin: string;
+    instagram: string;
     email: string;
   };
 }
@@ -208,6 +209,7 @@ export const cvData: {
     socials: {
       github: "",
       linkedin: "",
+      instagram: "",
       email: "tyo.sadira78@gmail.com",
     },
   },
