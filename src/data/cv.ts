@@ -178,7 +178,7 @@ export const cvData: {
       {
         id: "card-iot",
         label: "IoT Fire Monitor",
-        tag: "TELEMETRY",
+        tag: "MONITORING",
         metricLabel: "React & Socket.IO edge",
         diagram: "snmp",
         iconSrc: "/images/icons/netdata-lightmode.svg",
