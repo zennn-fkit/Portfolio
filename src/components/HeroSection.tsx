@@ -270,15 +270,15 @@ export function HeroSection() {
           >
             Inspect Projects
           </a>
-          <button
-            type="button"
-            onClick={() => window.print()}
+          <a
+            href="/cv/CV_Tyo.pdf"
+            download="CV_Tyo.pdf"
             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-6 text-sm font-semibold text-[var(--text-primary)] transition-transform hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
             style={{ boxShadow: "var(--shadow-ambient)" }}
           >
             <FileDown className="h-4 w-4" aria-hidden="true" />
-            Print / Save CV
-          </button>
+            Download ATS CV
+          </a>
         </div>
 
         {/* Circular Social Links */}
