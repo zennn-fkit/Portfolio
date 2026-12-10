@@ -540,20 +540,23 @@ export const cvData: {
       demoUrl: "",
     },
     {
-      id: "proj-digital-cv",
-      title: "Personal Digital CV (Cloud-Editorial Edition)",
-      category: "Apps & Systems",
+      id: "proj-ui-reference-vault",
+      title: "UI Reference Vault - AI UI/UX Context & Design System",
+      category: "AI & Automation",
       year: "2026",
       diagram: "web",
+      imageUrl: "/images/ui-reference.webp",
+      imageAlt:
+        "UI Reference Vault Obsidian gallery and Progressive Disclosure system for AI UI/UX",
       summary:
-        "Responsive Next.js digital CV and portfolio engineered with centralized TypeScript data, light/dark themes, and print-to-PDF support.",
+        "Progressive Disclosure UI/UX knowledge vault and global agent skill engineered to guide AI coding agents toward consistent, reference-backed interfaces without context-window bloat.",
       problem:
-        "Static PDF resumes make it hard for recruiters to filter technical skills, inspect project architecture notes, and browse cleanly on mobile.",
+        "Dumping dozens of UI references into a single large DESIGN.md causes context-window bloat and style dilution, leading AI agents to produce generic, inconsistent interfaces.",
       architecture:
-        "Next.js App Router, Tailwind CSS v4, Framer Motion choreography, centralized TypeScript CV schema, and dual-theme CSS tokens.",
+        "Built a 3-layer Library + Index architecture: Layer 1 Router (ui-reference-vault global skill), Layer 2 Lightweight Master Index (INDEX.md with structured YAML taxonomy), and Layer 3 Deep Dive (01-References/ markdown specs + 03-Attachments/ visual screenshots), paired with Obsidian UI-Gallery.base visual browsing and batch inbox ingestion.",
       outcome:
-        "Ships an accessible 8-section digital CV with keyboard navigation, project filtering, architecture modals, and print styling.",
-      stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+        "Curates 27+ structured UI references, moodboards, and metadata schemas so AI agents retrieve only the top 2-3 matching references per task to extract design tokens, spacing rhythms, and component patterns.",
+      stack: ["Agent Skills", "Obsidian", "YAML Schema", "Design Tokens"],
       repoUrl: "",
       demoUrl: "",
     },
