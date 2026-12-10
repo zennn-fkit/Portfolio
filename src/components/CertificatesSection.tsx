@@ -19,7 +19,7 @@ export function CertificatesSection() {
             Credentials & Training
           </h2>
           <p className="max-w-sm text-sm text-[var(--text-secondary)]">
-            Verified technical coursework, routing labs, and infrastructure training completions.
+            Completed technical coursework, routing labs, and infrastructure training.
           </p>
         </div>
 

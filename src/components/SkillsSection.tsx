@@ -45,7 +45,7 @@ export function SkillsSection() {
           <div
             role="group"
             aria-label="Filter skills by category"
-            className="flex flex-wrap gap-1.5"
+            className="no-print flex flex-wrap gap-1.5"
           >
             {categories.map((cat) => {
               const active = selected === cat;
@@ -75,38 +75,51 @@ export function SkillsSection() {
           </div>
         </div>
 
-        {selected === "All" ? (
-          <div className="grid items-start gap-5 lg:grid-cols-3">
-            {groupedCategories.map((group) => {
-              const items = cvData.skills.filter((s) => s.category === group);
-              return (
-                <section
-                  key={group}
-                  aria-label={group}
-                  className="surface-card print-item flex flex-col rounded-2xl p-5 sm:p-6"
-                >
-                  <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                      {group}
-                    </h3>
-                    <span className="font-mono-code text-xs text-[var(--text-secondary)]">
-                      {items.length} skills
-                    </span>
-                  </div>
+        <div
+          className={`items-start gap-5 lg:grid-cols-3 ${
+            selected === "All" ? "grid" : "hidden print:grid"
+          }`}
+        >
+          {groupedCategories.map((group) => {
+            const items = cvData.skills.filter((s) => s.category === group);
+            return (
+              <section
+                key={group}
+                aria-label={group}
+                className="surface-card print-item flex flex-col rounded-2xl p-5 sm:p-6"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                    {group}
+                  </h3>
+                  <span className="font-mono-code text-xs text-[var(--text-secondary)]">
+                    {items.length} skills
+                  </span>
+                </div>
 
-                  <ul className="divide-y divide-[var(--border-hairline)]">
-                    {items.map((skill) => (
+                <ul className="divide-y divide-[var(--border-hairline)]">
+                  {items.map((skill) => {
+                    const isCore = skill.level === "Core";
+                    return (
                       <li key={skill.id} className="py-3.5 last:pb-0">
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-sm font-semibold text-[var(--text-primary)]">
                             {skill.name}
                           </span>
                           <span
-                            className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                            style={{
-                              backgroundColor: "var(--accent-signal-soft)",
-                              color: "var(--accent-signal-chip-text)",
-                            }}
+                            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              isCore
+                                ? ""
+                                : "border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
+                            }`}
+                            style={
+                              isCore
+                                ? {
+                                    backgroundColor: "var(--accent-signal-soft)",
+                                    color: "var(--accent-signal-chip-text)",
+                                  }
+                                : undefined
+                            }
                           >
                             {skill.level}
                           </span>
@@ -115,14 +128,16 @@ export function SkillsSection() {
                           {skill.context}
                         </p>
                       </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="surface-card rounded-2xl p-5 sm:p-6">
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+
+        {selected !== "All" && (
+          <div className="no-print surface-card rounded-2xl p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
               <h3 className="text-base font-semibold text-[var(--text-primary)]">
                 {selected}
@@ -132,30 +147,41 @@ export function SkillsSection() {
               </span>
             </div>
             <ul className="grid gap-x-8 sm:grid-cols-2">
-              {filtered.map((skill) => (
-                <li
-                  key={skill.id}
-                  className="border-b border-[var(--border-hairline)] py-4 last:border-b-0"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-sm font-semibold text-[var(--text-primary)]">
-                      {skill.name}
-                    </span>
-                    <span
-                      className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                      style={{
-                        backgroundColor: "var(--accent-signal-soft)",
-                        color: "var(--accent-signal-chip-text)",
-                      }}
-                    >
-                      {skill.level}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {skill.context}
-                  </p>
-                </li>
-              ))}
+              {filtered.map((skill) => {
+                const isCore = skill.level === "Core";
+                return (
+                  <li
+                    key={skill.id}
+                    className="border-b border-[var(--border-hairline)] py-4 last:border-b-0"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-semibold text-[var(--text-primary)]">
+                        {skill.name}
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          isCore
+                            ? ""
+                            : "border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
+                        }`}
+                        style={
+                          isCore
+                            ? {
+                                backgroundColor: "var(--accent-signal-soft)",
+                                color: "var(--accent-signal-chip-text)",
+                              }
+                            : undefined
+                        }
+                      >
+                        {skill.level}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {skill.context}
+                    </p>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

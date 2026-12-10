@@ -22,6 +22,7 @@ export function ContactSection() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
+  const [hasSubmitted, setHasSubmitted] = useState(false);
   const [prepared, setPrepared] = useState(false);
 
   const nameRef = useRef<HTMLInputElement>(null);
@@ -60,6 +61,11 @@ export function ContactSection() {
   };
 
   const handleFieldBlur = (field: keyof FormErrors) => {
+    const rawValue =
+      field === "name" ? name : field === "email" ? email : message;
+    if (!hasSubmitted && rawValue.trim().length === 0) {
+      return;
+    }
     const fieldError = validateField(field);
     setErrors((prev) => ({ ...prev, [field]: fieldError }));
   };
@@ -77,6 +83,7 @@ export function ContactSection() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setHasSubmitted(true);
     const validationErrors = validate();
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
@@ -126,6 +133,7 @@ export function ContactSection() {
     setEmail("");
     setMessage("");
     setErrors({});
+    setHasSubmitted(false);
     setPrepared(false);
     setCopiedMessage(false);
     setCopyError("");
@@ -223,7 +231,7 @@ export function ContactSection() {
 
               <div className="space-y-2.5 text-sm">
                 {githubPending ? (
-                  <div className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl bg-[var(--surface-subtle)] px-4 text-[var(--text-secondary)]">
+                  <div className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--border-hairline)] px-4 text-[var(--text-secondary)]">
                     <span className="flex min-w-0 items-center gap-3">
                       <GitHubIcon className="h-4 w-4 shrink-0" />
                       <span className="truncate">{contact.githubHandle}</span>
@@ -245,7 +253,7 @@ export function ContactSection() {
                 )}
 
                 {linkedinPending ? (
-                  <div className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl bg-[var(--surface-subtle)] px-4 text-[var(--text-secondary)]">
+                  <div className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--border-hairline)] px-4 text-[var(--text-secondary)]">
                     <span className="flex min-w-0 items-center gap-3">
                       <LinkedInIcon className="h-4 w-4 shrink-0" />
                       <span className="truncate">{contact.linkedinHandle}</span>
@@ -306,7 +314,7 @@ export function ContactSection() {
                   {formattedMessage}
                 </pre>
 
-                <div className="flex flex-wrap gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   {emailPending ? (
                     <span
                       aria-disabled="true"
@@ -344,21 +352,21 @@ export function ContactSection() {
                     ) : (
                       <>
                         <Copy className="h-4 w-4" aria-hidden="true" />
-                        <span>Copy Formatted Message</span>
+                        <span>Copy Message</span>
                       </>
                     )}
                   </button>
                   <button
                     type="button"
                     onClick={handleEditMessage}
-                    className="surface-subtle inline-flex min-h-[44px] items-center rounded-full px-5 text-sm font-semibold text-[var(--text-primary)]"
+                    className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-[var(--text-secondary)] underline underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
                   >
-                    Edit Message
+                    Edit
                   </button>
                   <button
                     type="button"
                     onClick={handleResetForm}
-                    className="inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                    className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                   >
                     Clear
                   </button>

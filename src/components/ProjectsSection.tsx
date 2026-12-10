@@ -70,9 +70,24 @@ export function ProjectsSection() {
     return haystack.includes(normalizedQuery);
   });
 
+  const syncCategoryUrl = useCallback((nextCategory: "All" | ProjectCategory) => {
+    const hash = window.location.hash || "";
+    const nextUrl =
+      nextCategory === "All"
+        ? `${window.location.pathname}${hash}`
+        : `${window.location.pathname}?category=${encodeURIComponent(nextCategory)}${hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }, []);
+
+  const selectCategory = (nextCategory: "All" | ProjectCategory) => {
+    setCategory(nextCategory);
+    syncCategoryUrl(nextCategory);
+  };
+
   const resetFilters = () => {
     setQuery("");
     setCategory("All");
+    syncCategoryUrl("All");
   };
 
   return (
@@ -95,7 +110,7 @@ export function ProjectsSection() {
         </div>
 
         {/* Search & Filter Controls */}
-        <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="no-print mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative w-full md:max-w-xs">
             <label htmlFor="project-search" className="sr-only">
               Search projects by title or technology
@@ -126,7 +141,7 @@ export function ProjectsSection() {
                   key={cat}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setCategory(cat)}
+                  onClick={() => selectCategory(cat)}
                   className="min-h-[44px] min-w-[44px] rounded-full border px-4 text-xs font-semibold transition-colors"
                   style={{
                     backgroundColor: active
@@ -153,7 +168,7 @@ export function ProjectsSection() {
 
         {/* Project Grid or Explicit Empty State (R-27) */}
         {filtered.length === 0 ? (
-          <div className="surface-card flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center">
+          <div className="no-print surface-card flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center">
             <p className="font-editorial text-2xl text-[var(--text-primary)]">
               No matching projects found
             </p>
@@ -211,7 +226,11 @@ export function ProjectsSection() {
                               width={1024}
                               height={576}
                               unoptimized={project.imageUrl.toLowerCase().endsWith(".gif")}
-                              className="aspect-video w-full object-cover object-top"
+                              className={
+                                project.imageUrl.toLowerCase().endsWith(".gif")
+                                  ? "aspect-video w-full bg-[var(--bg-base)] object-contain"
+                                  : "aspect-video w-full object-cover object-top"
+                              }
                             />
                           </div>
                         ) : (
@@ -265,6 +284,39 @@ export function ProjectsSection() {
               ))}
             </AnimatePresence>
           </motion.div>
+        )}
+
+        {filtered.length < cvData.projects.length && (
+          <div className="hidden gap-5 print:grid sm:grid-cols-2 lg:grid-cols-3">
+            {cvData.projects.map((project) => (
+              <article
+                key={`print-${project.id}`}
+                className="surface-card print-item flex flex-col justify-between rounded-2xl p-5"
+              >
+                <div>
+                  <p className="font-mono-code text-xs font-medium tracking-wider text-[var(--accent-signal)]">
+                    {project.category.toUpperCase()} / {project.year}
+                  </p>
+                  <h3 className="mt-1.5 text-base font-semibold leading-snug text-[var(--text-primary)]">
+                    {project.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {project.summary}
+                  </p>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {project.stack.slice(0, 3).map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-md bg-[var(--bg-base)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
         )}
       </div>
 

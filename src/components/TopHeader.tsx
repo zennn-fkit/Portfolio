@@ -8,14 +8,24 @@ import { useTheme } from "@/components/ThemeProvider";
 
 const navItems = [
   { id: "profile", label: "Profile" },
-  { id: "about", label: "About" },
-  { id: "education", label: "Education" },
   { id: "skills", label: "Skills" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
-  { id: "certificates", label: "Certificates" },
   { id: "contact", label: "Contact" },
 ];
+
+const sectionParentMap: Record<string, string> = {
+  profile: "profile",
+  about: "profile",
+  education: "profile",
+  skills: "skills",
+  experience: "experience",
+  projects: "projects",
+  certificates: "projects",
+  contact: "contact",
+};
+
+const observedSectionIds = Object.keys(sectionParentMap);
 
 export function TopHeader() {
   const { theme, toggleTheme } = useTheme();
@@ -47,8 +57,8 @@ export function TopHeader() {
   }, []);
 
   useEffect(() => {
-    const sections = navItems
-      .map((item) => document.getElementById(item.id))
+    const sections = observedSectionIds
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
     if (sections.length === 0) return;
@@ -61,7 +71,8 @@ export function TopHeader() {
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 40;
       if (nearBottom) {
-        setActiveId(sections[sections.length - 1].id);
+        const lastId = sections[sections.length - 1].id;
+        setActiveId(sectionParentMap[lastId] ?? lastId);
         return;
       }
 
@@ -72,7 +83,7 @@ export function TopHeader() {
           current = sec.id;
         }
       }
-      setActiveId(current);
+      setActiveId(sectionParentMap[current] ?? current);
     };
 
     const onScrollOrResize = () => {
@@ -93,9 +104,14 @@ export function TopHeader() {
   useEffect(() => {
     if (!mobileOpen) return;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const frameId = window.requestAnimationFrame(() => {
-      const firstLink = drawerRef.current?.querySelector<HTMLElement>("a[href]");
-      firstLink?.focus();
+      const firstFocusable = drawerRef.current?.querySelector<HTMLElement>(
+        "a[href], button:not([disabled])"
+      );
+      firstFocusable?.focus();
     });
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -106,13 +122,11 @@ export function TopHeader() {
       }
 
       if (event.key === "Tab" && drawerRef.current) {
-        const drawerLinks = Array.from(
-          drawerRef.current.querySelectorAll<HTMLElement>("a[href]")
+        const focusables = Array.from(
+          drawerRef.current.querySelectorAll<HTMLElement>(
+            "a[href], button:not([disabled])"
+          )
         );
-        const focusables = [
-          ...(menuButtonRef.current ? [menuButtonRef.current] : []),
-          ...drawerLinks,
-        ];
         if (focusables.length === 0) return;
 
         const first = focusables[0];
@@ -134,6 +148,7 @@ export function TopHeader() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -200,7 +215,7 @@ export function TopHeader() {
               setMobileOpen(false);
               menuButtonRef.current?.focus();
             }}
-            className="fixed inset-0 z-30 bg-black/30 backdrop-blur-[2px] md:hidden"
+            className="fixed inset-0 z-30 bg-black/35 md:hidden"
           />
         )}
 
@@ -292,8 +307,26 @@ export function TopHeader() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.18 }}
-              className="surface-card relative z-40 mt-2 grid grid-cols-2 gap-1.5 rounded-2xl p-3 md:hidden"
+              className="surface-card relative z-40 mt-2 rounded-2xl p-3 md:hidden"
             >
+              <div className="mb-2 flex items-center justify-between border-b border-[var(--border-hairline)] pb-2">
+                <span className="font-mono-code pl-1 text-xs font-medium text-[var(--text-secondary)]">
+                  Navigate
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    menuButtonRef.current?.focus();
+                  }}
+                  aria-label="Close navigation menu"
+                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 text-xs font-medium text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Close
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
               {navItems.map((item) => {
                 const isActive = activeId === item.id;
                 return (
@@ -321,6 +354,7 @@ export function TopHeader() {
                   </a>
                 );
               })}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

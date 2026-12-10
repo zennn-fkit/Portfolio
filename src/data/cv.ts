@@ -524,6 +524,9 @@ export const cvData: {
       category: "Apps & Systems",
       year: "2026",
       diagram: "snmp",
+      imageUrl: "/images/zencoc.webp",
+      imageAlt:
+        "ZenCOC Clash of Clans Monitoring System dashboard interface",
       summary:
         "Autonomous Rust backend and Tauri 2 thin client for real-time Clash of Clans clan, war, CWL, donation, and progression monitoring, with semi-realtime builder tracking via village JSON export.",
       problem:

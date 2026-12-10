@@ -1,13 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cvData } from "@/data/cv";
 
 export function AboutSection() {
   const { about } = cvData;
   const prefersReducedMotion = useReducedMotion();
-  const [activePillarIndex, setActivePillarIndex] = useState(0);
 
   const revealInitial = prefersReducedMotion
     ? { opacity: 1, y: 0 }
@@ -54,38 +52,28 @@ export function AboutSection() {
           viewport={revealViewport}
           transition={{ duration: 0.5, delay: 0.08, ease: revealEase }}
         >
-          {about.pillars.map((pillar, idx) => {
-            const isActive = idx === activePillarIndex;
-            return (
-              <article
-                key={pillar.label}
-                onMouseEnter={() => setActivePillarIndex(idx)}
-                className={`relative px-[1.375rem] py-[1.125rem] transition-colors ${
-                  isActive ? "bg-[var(--surface-subtle)]/70" : ""
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                      isActive
-                        ? "bg-[var(--accent-signal)]"
-                        : "bg-[var(--border-strong)]"
-                    }`}
-                  />
-                  <p className="font-mono-code text-xs font-medium tracking-wider text-[var(--accent-signal)]">
-                    {pillar.label}
-                  </p>
-                </div>
-                <h3 className="mt-1.5 text-base font-semibold text-[var(--text-primary)]">
-                  {pillar.title}
-                </h3>
-                <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {pillar.description}
+          {about.pillars.map((pillar) => (
+            <article
+              key={pillar.label}
+              className="relative px-[1.375rem] py-[1.125rem]"
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-[var(--accent-signal)]"
+                />
+                <p className="font-mono-code text-xs font-medium tracking-wider text-[var(--accent-signal)]">
+                  {pillar.label}
                 </p>
-              </article>
-            );
-          })}
+              </div>
+              <h3 className="mt-1.5 text-base font-semibold text-[var(--text-primary)]">
+                {pillar.title}
+              </h3>
+              <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+                {pillar.description}
+              </p>
+            </article>
+          ))}
         </motion.div>
       </div>
     </section>

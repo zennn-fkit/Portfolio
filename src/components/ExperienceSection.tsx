@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import {
   motion,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -133,52 +132,15 @@ function ExperienceParallaxCard({
 
 export function ExperienceSection() {
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const trackRef = useRef<HTMLDivElement>(null);
-  const lastScrollIndexRef = useRef(-1);
 
-  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
-  const [manualAll, setManualAll] = useState(false);
-
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ["start start", "end end"],
-  });
-
-  useMotionValueEvent(scrollYProgress, "change", (progress) => {
-    if (prefersReducedMotion || manualAll) return;
-    if (typeof window !== "undefined" && window.innerWidth < 1024) return;
-
-    const total = cvData.experience.length;
-    if (total === 0) return;
-
-    const entryThreshold = 0.08;
-    let nextIndex = -1;
-    if (progress >= entryThreshold) {
-      const normalized = Math.min(
-        0.9999,
-        (progress - entryThreshold) / (1 - entryThreshold)
-      );
-      nextIndex = Math.floor(normalized * total);
-    }
-
-    if (nextIndex !== lastScrollIndexRef.current) {
-      lastScrollIndexRef.current = nextIndex;
-      if (nextIndex < 0) {
-        setOpenIds(new Set());
-      } else {
-        const targetItem = cvData.experience[nextIndex];
-        if (targetItem) {
-          setOpenIds(new Set([targetItem.id]));
-        }
-      }
-    }
-  });
+  const [openIds, setOpenIds] = useState<Set<string>>(() =>
+    cvData.experience[0] ? new Set([cvData.experience[0].id]) : new Set()
+  );
 
   const allExpanded =
     cvData.experience.length > 0 && openIds.size === cvData.experience.length;
 
   const toggleItem = (id: string) => {
-    setManualAll(false);
     setOpenIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -192,15 +154,11 @@ export function ExperienceSection() {
 
   const toggleAll = () => {
     if (allExpanded) {
-      setManualAll(false);
       setOpenIds(new Set());
     } else {
-      setManualAll(true);
       setOpenIds(new Set(cvData.experience.map((item) => item.id)));
     }
   };
-
-  const useStickyTrack = !prefersReducedMotion && !manualAll;
 
   return (
     <section
@@ -208,13 +166,8 @@ export function ExperienceSection() {
       aria-labelledby="experience-heading"
       className="px-4 py-14 sm:px-6 sm:py-20"
     >
-      <div
-        ref={trackRef}
-        className={`mx-auto max-w-5xl ${
-          useStickyTrack ? "lg:min-h-[230vh]" : ""
-        }`}
-      >
-        <div className={useStickyTrack ? "lg:sticky lg:top-24" : ""}>
+      <div className="mx-auto max-w-5xl">
+        <div>
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2

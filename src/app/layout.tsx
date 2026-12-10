@@ -63,10 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>{children}</ThemeProvider>
-      {/* impeccable-live-start */}
-<script src="http://localhost:8400/live.js?token=d1307b02-3f25-4c02-97a7-e689bbb38d3e"></script>
-{/* impeccable-live-end */}
-</body>
+      </body>
     </html>
   );
 }

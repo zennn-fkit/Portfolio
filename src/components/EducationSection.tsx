@@ -1,11 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import { cvData } from "@/data/cv";
 
 export function EducationSection() {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -46,13 +53,15 @@ export function EducationSection() {
     });
   }, []);
 
-  useMotionValueEvent(scaleY, "change", syncNodes);
+  useMotionValueEvent(scaleY, "change", (value) => {
+    syncNodes(prefersReducedMotion ? 1 : value);
+  });
 
   useEffect(() => {
     const timeline = containerRef.current;
     if (!timeline) return;
 
-    const run = () => syncNodes(scaleY.get());
+    const run = () => syncNodes(prefersReducedMotion ? 1 : scaleY.get());
     const raf = requestAnimationFrame(run);
 
     const ro = new ResizeObserver(run);
@@ -64,7 +73,7 @@ export function EducationSection() {
       ro.disconnect();
       window.removeEventListener("resize", run);
     };
-  }, [scaleY, syncNodes]);
+  }, [prefersReducedMotion, scaleY, syncNodes]);
 
   return (
     <section
@@ -88,7 +97,7 @@ export function EducationSection() {
         <div ref={containerRef} className="education-timeline">
           <div className="education-timeline-rail" aria-hidden="true">
             <motion.div
-              style={{ scaleY, originY: 0 }}
+              style={{ scaleY: prefersReducedMotion ? 1 : scaleY, originY: 0 }}
               className="education-timeline-beam no-print"
             />
           </div>

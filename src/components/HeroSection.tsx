@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, FileDown, Mail } from "lucide-react";
@@ -24,10 +24,20 @@ const heroFloatCycles = [
 export function HeroSection() {
   const { profile } = cvData;
   const [fanned, setFanned] = useState(false);
+  const [isLg, setIsLg] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
   const isHeroInView = useInView(sectionRef, { amount: 0.1 });
   const prefersReducedMotion = useReducedMotion();
 
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsLg(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const spreadScale = isLg ? 1 : 0.85;
   const githubPending = isPlaceholderUrl(profile.socials.github);
   const linkedinPending = isPlaceholderUrl(profile.socials.linkedin);
   const emailPending = isPlaceholderUrl(profile.socials.email);
@@ -90,7 +100,7 @@ export function HeroSection() {
                   initial={
                     prefersReducedMotion
                       ? {
-                          x: t.baseX,
+                          x: Math.round(t.baseX * spreadScale),
                           y: t.baseY,
                           scale: 1,
                           opacity: 1,
@@ -99,7 +109,7 @@ export function HeroSection() {
                       : { x: 0, y: 76, scale: 0.55, opacity: 0, rotate: 0 }
                   }
                   animate={{
-                    x: fanned ? t.hoverX : t.baseX,
+                    x: Math.round((fanned ? t.hoverX : t.baseX) * spreadScale),
                     y: t.baseY,
                     scale: 1,
                     opacity: 1,
@@ -122,7 +132,7 @@ export function HeroSection() {
                     href="#projects"
                     onClick={() => handleCardSelect(card.targetCategory)}
                     aria-label={`${card.label}: ${card.metricLabel}. Filter Projects by ${card.targetCategory}`}
-                    className="hero-card-link group block h-[142px] w-[132px] rounded-2xl text-left"
+                    className="hero-card-link group block h-[156px] w-[140px] rounded-2xl text-left"
                   >
                     <div className="hero-card-float h-full w-full" style={floatStyle}>
                       <div className="hero-card-surface surface-card flex h-full w-full flex-col justify-between rounded-2xl p-3">
@@ -137,8 +147,7 @@ export function HeroSection() {
                         </div>
                         <div className="surface-subtle hero-logo-box rounded-lg">
                           <span
-                            role="img"
-                            aria-label={card.iconAlt}
+                            aria-hidden="true"
                             className="hero-logo-mask"
                             style={{
                               WebkitMaskImage: `url(${card.iconSrc})`,
@@ -147,14 +156,19 @@ export function HeroSection() {
                           />
                           <span aria-hidden="true" className="hero-logo-bar" />
                         </div>
-                        <div className="flex items-center justify-between gap-1">
-                          <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                            {card.label}
+                        <div>
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                              {card.label}
+                            </p>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)] opacity-60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-signal)] group-hover:opacity-100 group-focus-visible:opacity-100"
+                              aria-hidden="true"
+                            />
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                            {card.metricLabel}
                           </p>
-                          <ArrowUpRight
-                            className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)] opacity-60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-signal)] group-hover:opacity-100 group-focus-visible:opacity-100"
-                            aria-hidden="true"
-                          />
                         </div>
                       </div>
                     </div>
@@ -251,69 +265,44 @@ export function HeroSection() {
           </button>
         </div>
 
-        {/* Circular Social Links (Guarded against placeholder 404s) */}
-        <div className="mt-4 flex items-center justify-center gap-3">
-          {githubPending ? (
-            <a
-              href="#contact"
-              aria-label="GitHub link pending setup, view contact section"
-              title="GitHub profile pending"
-              className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)]"
-            >
-              <GitHubIcon className="h-4 w-4" />
-            </a>
-          ) : (
-            <a
-              href={profile.socials.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub profile"
-              className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
-            >
-              <GitHubIcon className="h-4 w-4" />
-            </a>
-          )}
+        {/* Circular Social Links (Omit pending URLs to avoid hijacking navigation) */}
+        {(!githubPending || !linkedinPending || !emailPending) && (
+          <div className="mt-4 flex items-center justify-center gap-3">
+            {!githubPending && (
+              <a
+                href={profile.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile"
+                className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
+              >
+                <GitHubIcon className="h-4 w-4" />
+              </a>
+            )}
 
-          {linkedinPending ? (
-            <a
-              href="#contact"
-              aria-label="LinkedIn link pending setup, view contact section"
-              title="LinkedIn profile pending"
-              className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)]"
-            >
-              <LinkedInIcon className="h-4 w-4" />
-            </a>
-          ) : (
-            <a
-              href={profile.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn profile"
-              className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
-            >
-              <LinkedInIcon className="h-4 w-4" />
-            </a>
-          )}
+            {!linkedinPending && (
+              <a
+                href={profile.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+                className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
+              >
+                <LinkedInIcon className="h-4 w-4" />
+              </a>
+            )}
 
-          {emailPending ? (
-            <a
-              href="#contact"
-              aria-label="Email setup pending, view contact section"
-              title="Email address pending"
-              className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)]"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-            </a>
-          ) : (
-            <a
-              href={`mailto:${profile.socials.email}`}
-              aria-label="Send email"
-              className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-            </a>
-          )}
-        </div>
+            {!emailPending && (
+              <a
+                href={`mailto:${profile.socials.email}`}
+                aria-label="Send email"
+                className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        )}
 
         {/* Mobile & Small-Tablet Technical Preview Strip (F5: visible below md) */}
         <div className="hero-mobile-cards mt-6 grid w-full grid-cols-2 gap-2.5 md:hidden">

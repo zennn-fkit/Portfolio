@@ -17,6 +17,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const backdropMouseDownRef = useRef(false);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -80,7 +81,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          onClick={onClose}
+          onMouseDown={(e) => {
+            backdropMouseDownRef.current = e.target === e.currentTarget;
+          }}
+          onClick={(e) => {
+            if (backdropMouseDownRef.current && e.target === e.currentTarget) {
+              onClose();
+            }
+            backdropMouseDownRef.current = false;
+          }}
           className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
           <motion.div
@@ -111,7 +120,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               <button
                 ref={closeButtonRef}
                 type="button"
-                onClick={onClose}
+                onMouseDown={(e) => {
+            backdropMouseDownRef.current = e.target === e.currentTarget;
+          }}
+          onClick={(e) => {
+            if (backdropMouseDownRef.current && e.target === e.currentTarget) {
+              onClose();
+            }
+            backdropMouseDownRef.current = false;
+          }}
                 aria-label="Close project details"
                 className="surface-subtle inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
