@@ -1,0 +1,237 @@
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+import { motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { GraduationCap } from "lucide-react";
+import { cvData } from "@/data/cv";
+
+export function EducationSection() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 80%", "end 55%"],
+  });
+  const scaleY = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const syncNodes = useCallback((progress: number) => {
+    const timeline = containerRef.current;
+    if (!timeline) return;
+
+    const rail = timeline.querySelector<HTMLElement>(".education-timeline-rail");
+    if (!rail) return;
+    const railRect = rail.getBoundingClientRect();
+    if (railRect.height <= 0) return;
+
+    const beamTipY = railRect.top + progress * 0.96 * railRect.height;
+    const nodes = timeline.querySelectorAll<HTMLElement>("[data-timeline-node]");
+    nodes.forEach((node, idx) => {
+      const rect = node.getBoundingClientRect();
+      const startY = idx === 0 ? railRect.top + 4 : rect.top;
+      const span = Math.max(rect.height, 20);
+      const raw = (beamTipY - startY) / span;
+      const p = Math.min(1, Math.max(0, raw));
+      const reached = beamTipY >= startY + 2;
+
+      node.style.setProperty("--node-progress", p.toFixed(3));
+      node.dataset.active = reached ? "true" : "false";
+
+      const tick = node.nextElementSibling as HTMLElement | null;
+      if (tick && tick.classList.contains("education-timeline-tick")) {
+        tick.dataset.active = reached ? "true" : "false";
+      }
+    });
+  }, []);
+
+  useMotionValueEvent(scaleY, "change", syncNodes);
+
+  useEffect(() => {
+    const timeline = containerRef.current;
+    if (!timeline) return;
+
+    const run = () => syncNodes(scaleY.get());
+    const raf = requestAnimationFrame(run);
+
+    const ro = new ResizeObserver(run);
+    ro.observe(timeline);
+
+    window.addEventListener("resize", run);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("resize", run);
+    };
+  }, [scaleY, syncNodes]);
+
+  return (
+    <section
+      id="education"
+      aria-labelledby="education-heading"
+      className="px-4 py-14 sm:px-6 sm:py-20"
+    >
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <h2
+            id="education-heading"
+            className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl"
+          >
+            Academic Foundation
+          </h2>
+          <p className="max-w-sm text-sm text-[var(--text-secondary)]">
+            Structured coursework and laboratory grounding in telecommunication systems and network infrastructure.
+          </p>
+        </div>
+
+        <div ref={containerRef} className="education-timeline">
+          <div className="education-timeline-rail" aria-hidden="true">
+            <motion.div
+              style={{ scaleY, originY: 0 }}
+              className="education-timeline-beam no-print"
+            />
+          </div>
+
+          <div className="education-timeline-list">
+            {cvData.education.map((edu) => {
+              const isOngoing = /present/i.test(edu.period);
+              return (
+                <article
+                  key={edu.id}
+                  className="surface-card interactive-card print-item relative rounded-2xl p-6 sm:p-7"
+                >
+                  <span
+                    aria-hidden="true"
+                    data-timeline-node="true"
+                    data-active="false"
+                    className={`education-timeline-node ${
+                      isOngoing
+                        ? "education-timeline-node-ongoing"
+                        : "education-timeline-node-done"
+                    }`}
+                  >
+                    <span className="education-timeline-node-halo no-print" />
+                    <span className="education-timeline-node-clip">
+                      <span
+                        className={`no-print ${
+                          isOngoing
+                            ? "education-timeline-node-fill-soft"
+                            : "education-timeline-node-fill-solid"
+                        }`}
+                      />
+                    </span>
+                    {isOngoing ? (
+                      <>
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="education-timeline-icon-muted"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="3" />
+                          <path d="M16.24 7.76a6 6 0 0 1 0 8.49" />
+                          <path d="M7.76 16.24a6 6 0 0 1 0-8.49" />
+                        </svg>
+                        <span className="education-timeline-icon-active education-timeline-icon-signal no-print">
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M16.24 7.76a6 6 0 0 1 0 8.49" />
+                            <path d="M7.76 16.24a6 6 0 0 1 0-8.49" />
+                          </svg>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="education-timeline-icon-muted"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        <span className="education-timeline-icon-active education-timeline-icon-inv no-print">
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                        </span>
+                      </>
+                    )}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    data-active="false"
+                    className="education-timeline-tick"
+                  />
+
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-signal)]">
+                        <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                        <span className="font-mono-code">{edu.period}</span>
+                      </div>
+                      <h3 className="mt-1.5 text-lg font-semibold text-[var(--text-primary)] sm:text-xl">
+                        {edu.degree}
+                      </h3>
+                      <p className="mt-0.5 text-sm font-medium text-[var(--text-secondary)]">
+                        {edu.institution} · {edu.location}
+                      </p>
+                    </div>
+
+                    <span className="surface-subtle font-mono-code rounded-full px-3 py-1 text-xs text-[var(--text-primary)]">
+                      {edu.gpaOrNote}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {edu.coursework.map((course) => (
+                      <span
+                        key={course}
+                        className="rounded-lg bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
+                      >
+                        {course}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
