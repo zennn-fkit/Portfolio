@@ -103,7 +103,7 @@ function ExperienceParallaxCard({
             height: isOpen ? "auto" : 0,
             opacity: isOpen ? 1 : 0,
           }}
-          transition={{ duration: 0.24, ease: "easeInOut" }}
+          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
           className="print-expand overflow-hidden"
         >
           <div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3.5 sm:px-7">
@@ -152,7 +152,7 @@ export function ExperienceSection() {
     const total = cvData.experience.length;
     if (total === 0) return;
 
-    const entryThreshold = 0.08;
+    const entryThreshold = 0.2;
     let nextIndex = 0;
     if (progress >= entryThreshold) {
       const normalized = Math.min(
