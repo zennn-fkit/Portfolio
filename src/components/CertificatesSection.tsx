@@ -2,9 +2,15 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { Award, ExternalLink } from "lucide-react";
-import { cvData, isPlaceholderUrl } from "@/data/cv";
+import { isPlaceholderUrl } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export function CertificatesSection() {
+  const { locale } = useLanguage();
+  const cvData = getCvData(locale);
+  const ui = uiDictionary[locale];
   const reduced = useReducedMotion();
 
   return (
@@ -19,10 +25,10 @@ export function CertificatesSection() {
             id="certificates-heading"
             className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
           >
-            Credentials & Training
+            {ui.certificates.heading}
           </h2>
           <p className="max-w-sm text-sm text-[var(--text-secondary)]">
-            Completed technical coursework, routing labs, and infrastructure training.
+            {ui.certificates.subtitle}
           </p>
         </div>
 
@@ -75,7 +81,7 @@ export function CertificatesSection() {
                       rel="noopener noreferrer"
                       className="surface-subtle group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
                     >
-                      <span>Verify Credential</span>
+                      <span>{ui.certificates.verifyCredential}</span>
                       <ExternalLink
                         className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         aria-hidden="true"
@@ -83,7 +89,7 @@ export function CertificatesSection() {
                     </a>
                   ) : (
                     <span className="inline-flex min-h-[44px] items-center font-mono-code text-xs text-[var(--text-secondary)]">
-                      Verification link pending
+                      {ui.certificates.verificationPending}
                     </span>
                   )}
                 </div>

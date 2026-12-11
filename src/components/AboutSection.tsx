@@ -1,10 +1,12 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { cvData } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export function AboutSection() {
-  const { about } = cvData;
+  const { locale } = useLanguage();
+  const { about } = getCvData(locale);
   const prefersReducedMotion = useReducedMotion();
 
   const revealInitial = prefersReducedMotion

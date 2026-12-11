@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { cvData, type SkillCategory } from "@/data/cv";
+import { type SkillCategory } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const categories: Array<"All" | SkillCategory> = [
   "All",
@@ -18,8 +21,14 @@ const groupedCategories: SkillCategory[] = [
 ];
 
 export function SkillsSection() {
+  const { locale } = useLanguage();
+  const cvData = getCvData(locale);
+  const ui = uiDictionary[locale];
   const [selected, setSelected] = useState<"All" | SkillCategory>("All");
   const reduced = useReducedMotion();
+
+  const getCategoryLabel = (cat: "All" | SkillCategory) =>
+    cat === "All" ? ui.skills.allLabel : ui.skills.categoryLabels[cat];
 
   const filtered =
     selected === "All"
@@ -39,14 +48,14 @@ export function SkillsSection() {
               id="skills-heading"
               className="font-editorial text-4xl tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl 2xl:text-[3.5rem]"
             >
-              Technical & Core Capabilities
+              {ui.skills.heading}
             </h2>
           </div>
 
           {/* Standardized Category Filter Controls (matches Projects filter pattern) */}
           <div
             role="group"
-            aria-label="Filter skills by category"
+            aria-label={ui.skills.filterAria}
             className="no-print flex flex-wrap gap-1.5"
           >
             {categories.map((cat) => {
@@ -86,7 +95,7 @@ export function SkillsSection() {
                       style={{ backgroundColor: "var(--cta-solid-bg)" }}
                     />
                   )}
-                  <span className="relative z-10">{cat}</span>
+                  <span className="relative z-10">{getCategoryLabel(cat)}</span>
                 </button>
               );
             })}
@@ -111,7 +120,7 @@ export function SkillsSection() {
                 return (
                   <motion.section
                     key={group}
-                    aria-label={group}
+                    aria-label={getCategoryLabel(group)}
                     initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
@@ -124,10 +133,10 @@ export function SkillsSection() {
                   >
                     <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
                       <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                        {group}
+                        {getCategoryLabel(group)}
                       </h3>
                       <span className="font-mono-code text-xs text-[var(--text-secondary)]">
-                        {items.length} skills
+                        {ui.skills.skillsCount(items.length)}
                       </span>
                     </div>
 
@@ -155,7 +164,7 @@ export function SkillsSection() {
                                     : undefined
                                 }
                               >
-                                {skill.level}
+                                {ui.skills.levelLabels[skill.level]}
                               </span>
                             </div>
                             <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -183,10 +192,10 @@ export function SkillsSection() {
             >
               <div className="mb-4 flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
                 <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                  {selected}
+                  {getCategoryLabel(selected)}
                 </h3>
                 <span className="font-mono-code text-xs text-[var(--text-secondary)]">
-                  {filtered.length} skills
+                  {ui.skills.skillsCount(filtered.length)}
                 </span>
               </div>
               <ul className="grid gap-x-8 sm:grid-cols-2 2xl:grid-cols-3">
@@ -216,7 +225,7 @@ export function SkillsSection() {
                               : undefined
                           }
                         >
-                          {skill.level}
+                          {ui.skills.levelLabels[skill.level]}
                         </span>
                       </div>
                       <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -237,15 +246,15 @@ export function SkillsSection() {
               return (
                 <section
                   key={`print-${group}`}
-                  aria-label={group}
+                  aria-label={getCategoryLabel(group)}
                   className="surface-card print-item flex flex-col rounded-2xl p-5"
                 >
                   <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
                     <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                      {group}
+                      {getCategoryLabel(group)}
                     </h3>
                     <span className="font-mono-code text-xs text-[var(--text-secondary)]">
-                      {items.length} skills
+                      {ui.skills.skillsCount(items.length)}
                     </span>
                   </div>
                   <ul className="divide-y divide-[var(--border-hairline)]">

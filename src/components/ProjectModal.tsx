@@ -5,6 +5,8 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ExternalLink, X } from "lucide-react";
 import { isPlaceholderUrl, type ProjectItem } from "@/data/cv";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 import { GitHubIcon } from "@/components/BrandIcons";
 import { NetworkDiagram } from "@/components/NetworkDiagrams";
 
@@ -14,6 +16,8 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const { locale } = useLanguage();
+  const ui = uiDictionary[locale];
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -107,7 +111,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono-code text-xs text-[var(--accent-signal)]">
-                  {project.category.toUpperCase()} / {project.year}
+                  {ui.projects.categoryLabels[project.category].toUpperCase()} / {project.year}
                 </p>
                 <h3
                   id="project-modal-title"
@@ -129,7 +133,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             }
             backdropMouseDownRef.current = false;
           }}
-                aria-label="Close project details"
+                aria-label={ui.projectModal.closeAria}
                 className="surface-subtle inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -160,7 +164,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             <div className="mt-4 space-y-2.5">
               <div className="surface-subtle rounded-2xl p-3.5">
                 <p className="font-mono-code text-xs font-medium text-[var(--text-secondary)]">
-                  PROBLEM STATEMENT
+                  {ui.projectModal.problemLabel}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
                   {project.problem}
@@ -169,7 +173,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
               <div className="surface-subtle rounded-2xl p-3.5">
                 <p className="font-mono-code text-xs font-medium text-[var(--text-secondary)]">
-                  ARCHITECTURE & IMPLEMENTATION
+                  {ui.projectModal.architectureLabel}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
                   {project.architecture}
@@ -178,7 +182,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
               <div className="surface-subtle rounded-2xl p-3.5">
                 <p className="font-mono-code text-xs font-medium text-[var(--text-secondary)]">
-                  VERIFIED OUTCOME
+                  {ui.projectModal.outcomeLabel}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
                   {project.outcome}
@@ -210,12 +214,12 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   }}
                 >
                   <GitHubIcon className="h-4 w-4" />
-                  View Repository
+                  {ui.projectModal.viewRepo}
                 </a>
               ) : (
                 <span className="surface-subtle inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-xs text-[var(--text-secondary)]">
                   <GitHubIcon className="h-4 w-4" />
-                  Repository available on request
+                  {ui.projectModal.repoPending}
                 </span>
               )}
 
@@ -227,7 +231,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   className="surface-subtle inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold text-[var(--text-primary)]"
                 >
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  Live Demo
+                  {ui.projectModal.liveDemo}
                 </a>
               )}
             </div>

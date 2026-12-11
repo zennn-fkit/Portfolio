@@ -10,7 +10,10 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
-import { cvData, type ProjectCategory, type ProjectItem } from "@/data/cv";
+import { type ProjectCategory } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 import { NetworkDiagram } from "@/components/NetworkDiagrams";
 import { ProjectModal } from "@/components/ProjectModal";
 
@@ -29,16 +32,25 @@ const isProjectCategory = (
   value === "Apps & Systems";
 
 export function ProjectsSection() {
+  const { locale } = useLanguage();
+  const cvData = getCvData(locale);
+  const ui = uiDictionary[locale];
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | ProjectCategory>("All");
-  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const activeProject = activeProjectId
+    ? cvData.projects.find((p) => p.id === activeProjectId) ?? null
+    : null;
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
+  const getCategoryLabel = (cat: "All" | ProjectCategory) =>
+    cat === "All" ? ui.projects.allLabel : ui.projects.categoryLabels[cat];
+
   const handleCloseModal = useCallback(() => {
-    setActiveProject(null);
+    setActiveProjectId(null);
   }, []);
 
   useEffect(() => {
@@ -148,10 +160,10 @@ export function ProjectsSection() {
             id="projects-heading"
             className="font-editorial text-[clamp(2.125rem,8vw,2.75rem)] tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl lg:text-[clamp(3rem,3.6vw,4.25rem)]"
           >
-            A Glimpse of My Craft
+            {ui.projects.heading}
           </h2>
           <p className="max-w-sm text-sm text-[var(--text-secondary)]">
-            Selected IoT monitoring systems, home-lab infrastructure, and AI automation builds. Select any card for architecture notes.
+            {ui.projects.subtitle}
           </p>
         </div>
 
@@ -159,7 +171,7 @@ export function ProjectsSection() {
         <div className="no-print mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative w-full md:max-w-xs">
             <label htmlFor="project-search" className="sr-only">
-              Search projects by title or technology
+              {ui.projects.searchLabel}
             </label>
             <Search
               aria-hidden="true"
@@ -170,14 +182,14 @@ export function ProjectsSection() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search React, MikroTik, ESP32, MCP..."
+              placeholder={ui.projects.searchPlaceholder}
               className="surface-card min-h-[44px] w-full rounded-full pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
             />
           </div>
 
           <div
             role="group"
-            aria-label="Filter projects by category"
+            aria-label={ui.projects.filterAria}
             className="flex flex-wrap gap-1.5"
           >
             {projectCategories.map((cat) => {
@@ -201,7 +213,7 @@ export function ProjectsSection() {
                       : "var(--border-hairline)",
                   }}
                 >
-                  {cat}
+                  {getCategoryLabel(cat)}
                 </button>
               );
             })}
@@ -214,8 +226,8 @@ export function ProjectsSection() {
             aria-live="polite"
             className="font-mono-code text-xs tabular-nums text-[var(--text-secondary)]"
           >
-            {filtered.length} {filtered.length === 1 ? "project" : "projects"}
-            {category !== "All" ? ` · ${category}` : ""}
+            {ui.projects.countLabel(filtered.length)}
+            {category !== "All" ? ` · ${getCategoryLabel(category)}` : ""}
           </p>
 
           {filtered.length > 0 && (
@@ -224,7 +236,7 @@ export function ProjectsSection() {
                 type="button"
                 onClick={() => scrollTrack(-1)}
                 disabled={!canScrollPrev}
-                aria-label="Scroll projects left"
+                aria-label={ui.projects.scrollLeftAria}
                 className="surface-card inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -233,7 +245,7 @@ export function ProjectsSection() {
                 type="button"
                 onClick={() => scrollTrack(1)}
                 disabled={!canScrollNext}
-                aria-label="Scroll projects right"
+                aria-label={ui.projects.scrollRightAria}
                 className="surface-card inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -246,11 +258,13 @@ export function ProjectsSection() {
         {filtered.length === 0 ? (
           <div className="no-print surface-card flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center">
             <p className="font-editorial text-2xl text-[var(--text-primary)]">
-              No matching projects found
+              {ui.projects.emptyTitle}
             </p>
             <p className="mt-2 max-w-md text-sm text-[var(--text-secondary)]">
-              No entries match &ldquo;{query.trim()}&rdquo; in the {category}{" "}
-              category.
+              {ui.projects.emptyDescription(
+                query.trim(),
+                getCategoryLabel(category)
+              )}
             </p>
             <button
               type="button"
@@ -262,7 +276,7 @@ export function ProjectsSection() {
               }}
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Reset filters
+              {ui.projects.resetFilters}
             </button>
           </div>
         ) : (
@@ -270,7 +284,7 @@ export function ProjectsSection() {
             ref={trackRef}
             onScroll={updateScrollState}
             tabIndex={0}
-            aria-label="Projects horizontal list"
+            aria-label={ui.projects.listAria}
             onKeyDown={(e) => {
               if (e.key === "ArrowRight") {
                 e.preventDefault();
@@ -303,7 +317,7 @@ export function ProjectsSection() {
                     <div className="mb-4 flex flex-col justify-between rounded-xl bg-[var(--surface-subtle)] p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono-code text-xs font-medium tracking-wider text-[var(--accent-signal)]">
-                          {project.category.toUpperCase()}
+                          {getCategoryLabel(project.category).toUpperCase()}
                         </span>
                         <span className="font-mono-code text-xs text-[var(--text-secondary)]">
                           {project.year}
@@ -349,13 +363,12 @@ export function ProjectsSection() {
                     <h3>
                       <button
                         type="button"
-                        onClick={() => setActiveProject(project)}
+                        onClick={() => setActiveProjectId(project.id)}
                         className="text-left text-base font-semibold leading-snug text-[var(--text-primary)] after:absolute after:inset-0 focus-visible:outline-none"
                       >
                         {project.title}
                         <span className="sr-only">
-                          {" "}
-                          - Inspect architecture details
+                          {ui.projects.inspectAriaSuffix}
                         </span>
                       </button>
                     </h3>
@@ -369,7 +382,7 @@ export function ProjectsSection() {
                       aria-hidden="true"
                       className="surface-subtle inline-flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors group-hover:border-[var(--border-strong)]"
                     >
-                      <span>Inspect Architecture</span>
+                      <span>{ui.projects.inspectArchitecture}</span>
                       <ArrowUpRight
                         className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         aria-hidden="true"
@@ -391,7 +404,7 @@ export function ProjectsSection() {
               >
                 <div>
                   <p className="font-mono-code text-xs font-medium tracking-wider text-[var(--accent-signal)]">
-                    {project.category.toUpperCase()} / {project.year}
+                    {getCategoryLabel(project.category).toUpperCase()} / {project.year}
                   </p>
                   <h3 className="mt-1.5 text-base font-semibold leading-snug text-[var(--text-primary)]">
                     {project.title}

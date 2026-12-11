@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, FileDown, Mail } from "lucide-react";
-import { cvData, isPlaceholderUrl, type ProjectCategory } from "@/data/cv";
+import { isPlaceholderUrl, type ProjectCategory } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 import {
   GitHubIcon,
   InstagramIcon,
@@ -26,7 +29,9 @@ const heroFloatCycles = [
 ];
 
 export function HeroSection() {
-  const { profile } = cvData;
+  const { locale } = useLanguage();
+  const { profile } = getCvData(locale);
+  const ui = uiDictionary[locale];
   const [fanned, setFanned] = useState(false);
   const [spreadScale, setSpreadScale] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
@@ -77,8 +82,8 @@ export function HeroSection() {
       className="relative flex min-h-[calc(100svh-7.625rem)] flex-col justify-center overflow-x-clip px-4 py-5 sm:px-6 sm:py-8 lg:py-10 2xl:py-14 2k:py-16"
     >
       <div className="mx-auto flex w-full max-w-4xl flex-col items-center text-center 2xl:max-w-5xl 2k:max-w-6xl">
-        {/* Mobile Availability Pill */}
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:hidden">
+        {/* Mobile & Tablet Availability Pill */}
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] lg:hidden">
           <span
             aria-hidden="true"
             className="h-2 w-2 rounded-full bg-[var(--accent-signal)]"
@@ -147,7 +152,11 @@ export function HeroSection() {
                   <a
                     href="#projects"
                     onClick={() => handleCardSelect(card.targetCategory)}
-                    aria-label={`${card.label}: ${card.metricLabel}. Filter Projects by ${card.targetCategory}`}
+                    aria-label={ui.hero.filterProjectsAria(
+                      card.label,
+                      card.metricLabel,
+                      card.targetCategory
+                    )}
                     className="hero-card-link group block h-[156px] w-[140px] rounded-2xl text-left md:h-[clamp(150px,18svh,200px)] md:w-[clamp(135px,16.2svh,180px)]"
                   >
                     <div className="hero-card-float h-full w-full" style={floatStyle}>
@@ -221,7 +230,7 @@ export function HeroSection() {
               />
             ) : (
               <span className="font-mono-code text-xs font-medium text-[var(--text-primary)]">
-                [YOUR PHOTO]
+                {ui.hero.photoPlaceholder}
               </span>
             )}
           </motion.div>
@@ -268,7 +277,7 @@ export function HeroSection() {
               boxShadow: "var(--shadow-ambient)",
             }}
           >
-            Inspect Projects
+            {ui.hero.inspectProjects}
           </a>
           <a
             href="/cv/CV_Tyo.pdf"
@@ -277,7 +286,7 @@ export function HeroSection() {
             style={{ boxShadow: "var(--shadow-ambient)" }}
           >
             <FileDown className="h-4 w-4" aria-hidden="true" />
-            Download ATS CV
+            {ui.hero.downloadCv}
           </a>
         </div>
 
@@ -287,7 +296,7 @@ export function HeroSection() {
             href={githubPending ? "#contact" : profile.socials.github}
             target={githubPending ? undefined : "_blank"}
             rel={githubPending ? undefined : "noopener noreferrer"}
-            aria-label="GitHub profile"
+            aria-label={ui.hero.githubAria}
             className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
           >
             <GitHubIcon className="h-4 w-4" />
@@ -297,7 +306,7 @@ export function HeroSection() {
             href={linkedinPending ? "#contact" : profile.socials.linkedin}
             target={linkedinPending ? undefined : "_blank"}
             rel={linkedinPending ? undefined : "noopener noreferrer"}
-            aria-label="LinkedIn profile"
+            aria-label={ui.hero.linkedinAria}
             className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
           >
             <LinkedInIcon className="h-4 w-4" />
@@ -307,7 +316,7 @@ export function HeroSection() {
             href={instagramPending ? "#contact" : profile.socials.instagram}
             target={instagramPending ? undefined : "_blank"}
             rel={instagramPending ? undefined : "noopener noreferrer"}
-            aria-label="Instagram profile"
+            aria-label={ui.hero.instagramAria}
             className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
           >
             <InstagramIcon className="h-4 w-4" />
@@ -316,7 +325,7 @@ export function HeroSection() {
           {!emailPending && (
             <a
               href={`mailto:${profile.socials.email}`}
-              aria-label="Send email"
+              aria-label={ui.hero.emailAria}
               className="surface-card interactive-card inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-primary)]"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />

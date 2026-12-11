@@ -10,7 +10,10 @@ import {
   useTransform,
 } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { cvData, type ExperienceItem } from "@/data/cv";
+import { type ExperienceItem } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 
 function extractYear(period: string): string {
   const match = period.match(/\b(20\d{2})\b/);
@@ -19,6 +22,7 @@ function extractYear(period: string): string {
 
 interface ExperienceCardProps {
   item: ExperienceItem;
+  typeLabel: string;
   isOpen: boolean;
   onToggle: (id: string) => void;
   reduced: boolean;
@@ -26,6 +30,7 @@ interface ExperienceCardProps {
 
 function ExperienceParallaxCard({
   item,
+  typeLabel,
   isOpen,
   onToggle,
   reduced,
@@ -68,7 +73,7 @@ function ExperienceParallaxCard({
             <span className="block min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="surface-subtle font-mono-code rounded-md px-2 py-0.5 text-xs text-[var(--text-secondary)]">
-                  {item.type}
+                  {typeLabel}
                 </span>
                 <span className="font-mono-code text-xs text-[var(--accent-signal)]">
                   {item.period}
@@ -132,6 +137,9 @@ function ExperienceParallaxCard({
 }
 
 export function ExperienceSection() {
+  const { locale } = useLanguage();
+  const cvData = getCvData(locale);
+  const ui = uiDictionary[locale];
   const prefersReducedMotion = Boolean(useReducedMotion());
   const trackRef = useRef<HTMLDivElement>(null);
   const lastScrollIndexRef = useRef(-1);
@@ -219,11 +227,10 @@ export function ExperienceSection() {
                 id="experience-heading"
                 className="font-editorial text-[clamp(2.125rem,8vw,2.75rem)] tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl lg:text-[clamp(3rem,3.6vw,4.25rem)]"
               >
-                Work & Field Experience
+                {ui.experience.heading}
               </h2>
               <p className="mt-2 max-w-md text-sm text-[var(--text-secondary)]">
-                Embedded IoT internship, technical hardware support, and
-                customer-facing service roles.
+                {ui.experience.subtitle}
               </p>
             </div>
 
@@ -233,7 +240,9 @@ export function ExperienceSection() {
               className="no-print surface-card interactive-card inline-flex min-h-[44px] self-start rounded-full px-4 text-xs font-semibold text-[var(--text-primary)] sm:self-auto"
             >
               <span className="self-center">
-                {allExpanded ? "Collapse all" : "Expand all"}
+                {allExpanded
+                  ? ui.experience.collapseAll
+                  : ui.experience.expandAll}
               </span>
             </button>
           </div>
@@ -243,6 +252,7 @@ export function ExperienceSection() {
               <ExperienceParallaxCard
                 key={item.id}
                 item={item}
+                typeLabel={ui.experience.typeLabels[item.type]}
                 isOpen={openIds.has(item.id)}
                 onToggle={toggleItem}
                 reduced={prefersReducedMotion}

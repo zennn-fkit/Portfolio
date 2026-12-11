@@ -8,14 +8,13 @@ import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { SkillsSection } from "@/components/SkillsSection";
+import { SkipLink } from "@/components/SkipLink";
 import { TopHeader } from "@/components/TopHeader";
 
 export default function HomePage() {
   return (
     <>
-      <a href="#main-content" className="skip-link no-print">
-        Skip to main content
-      </a>
+      <SkipLink />
       <AtmosphericCanvas />
       <TopHeader />
       <main id="main-content" className="flex-1">

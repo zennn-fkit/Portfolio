@@ -139,7 +139,7 @@ export interface ContactData {
   privacyNote: string;
 }
 
-export const cvData: {
+export interface CvData {
   profile: ProfileData;
   about: AboutData;
   education: EducationItem[];
@@ -148,7 +148,9 @@ export const cvData: {
   projects: ProjectItem[];
   certificates: CertificateItem[];
   contact: ContactData;
-} = {
+}
+
+export const cvData: CvData = {
   profile: {
     fullName: "Tyo Sadira Zahir",
     initials: "TS",

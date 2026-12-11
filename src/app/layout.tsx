@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import { cvData } from "@/data/cv";
 
 const instrumentSerif = Instrument_Serif({
@@ -48,6 +49,15 @@ const themeInitScript = `
   } catch (e) {
     document.documentElement.dataset.theme = 'light';
   }
+  try {
+    var savedLang = localStorage.getItem('digital-cv-lang');
+    var lang = savedLang === 'id' ? 'id' : 'en';
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang;
+  } catch (e) {
+    document.documentElement.dataset.lang = 'en';
+    document.documentElement.lang = 'en';
+  }
 })();
 `;
 
@@ -62,7 +72,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

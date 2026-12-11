@@ -3,16 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { cvData } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 import { useTheme } from "@/components/ThemeProvider";
 
-const navItems = [
-  { id: "profile", label: "Profile" },
-  { id: "skills", label: "Skills" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "contact", label: "Contact" },
-];
+const navItemIds = [
+  "profile",
+  "skills",
+  "experience",
+  "projects",
+  "contact",
+] as const;
 
 const sectionParentMap: Record<string, string> = {
   profile: "profile",
@@ -29,7 +31,14 @@ const observedSectionIds = Object.keys(sectionParentMap);
 
 export function TopHeader() {
   const { theme, toggleTheme } = useTheme();
-  const [clockText, setClockText] = useState("WIB --:-- (GMT+7)");
+  const { locale, setLocale } = useLanguage();
+  const cvData = getCvData(locale);
+  const ui = uiDictionary[locale];
+  const navItems = navItemIds.map((id) => ({
+    id,
+    label: ui.nav.items[id],
+  }));
+  const [clockText, setClockText] = useState("WIB --:--");
   const [activeId, setActiveId] = useState("profile");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
@@ -47,9 +56,9 @@ export function TopHeader() {
           minute: "2-digit",
           hour12: false,
         }).format(now);
-        setClockText(`WIB ${formatted} (GMT+7)`);
+        setClockText(`WIB ${formatted}`);
       } catch {
-        setClockText(cvData.profile.timezoneLabel);
+        setClockText("WIB");
       }
     };
 
@@ -203,9 +212,10 @@ export function TopHeader() {
     <>
       <header className="no-print relative z-30 w-full">
         {/* Editorial Top Meta Strip */}
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6 2xl:max-w-[1320px] 2k:max-w-[1440px]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 pt-4 pb-2 sm:gap-3 sm:px-6 2xl:max-w-[1320px] 2k:max-w-[1440px]">
           <div className="font-mono-code text-xs tracking-tight text-[var(--text-secondary)] tabular-nums">
             {clockText}
+            <span className="hidden sm:inline"> (GMT+7)</span>
           </div>
 
           <a
@@ -215,8 +225,8 @@ export function TopHeader() {
             {cvData.profile.wordmark}
           </a>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:inline-flex">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="hidden items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] lg:inline-flex">
               <span
                 aria-hidden="true"
                 className="h-2 w-2 rounded-full bg-[var(--accent-signal)]"
@@ -224,26 +234,68 @@ export function TopHeader() {
               {cvData.profile.availability}
             </span>
 
+            {/* Language Switch (EN | ID) */}
+            <div
+              role="group"
+              aria-label={ui.header.languageGroupAria}
+              className="inline-flex h-11 items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)]"
+            >
+              <button
+                type="button"
+                onClick={() => setLocale("en")}
+                aria-pressed={locale === "en"}
+                aria-label={ui.header.switchToEn}
+                className="inline-flex h-11 min-w-[44px] items-center justify-center rounded-full px-2.5 font-mono-code text-xs font-semibold transition-colors"
+                style={{
+                  backgroundColor:
+                    locale === "en" ? "var(--cta-solid-bg)" : "transparent",
+                  color:
+                    locale === "en"
+                      ? "var(--cta-solid-text)"
+                      : "var(--text-secondary)",
+                }}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale("id")}
+                aria-pressed={locale === "id"}
+                aria-label={ui.header.switchToId}
+                className="inline-flex h-11 min-w-[44px] items-center justify-center rounded-full px-2.5 font-mono-code text-xs font-semibold transition-colors"
+                style={{
+                  backgroundColor:
+                    locale === "id" ? "var(--cta-solid-bg)" : "transparent",
+                  color:
+                    locale === "id"
+                      ? "var(--cta-solid-text)"
+                      : "var(--text-secondary)",
+                }}
+              >
+                ID
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={toggleTheme}
               aria-pressed={theme === "dark"}
               aria-label={
                 theme === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
+                  ? ui.header.switchToLight
+                  : ui.header.switchToDark
               }
-              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] sm:px-3.5"
             >
               {theme === "dark" ? (
                 <>
                   <Sun className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden md:inline">Light</span>
+                  <span className="hidden md:inline">{ui.header.lightLabel}</span>
                 </>
               ) : (
                 <>
                   <Moon className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden md:inline">Dark</span>
+                  <span className="hidden md:inline">{ui.header.darkLabel}</span>
                 </>
               )}
             </button>
@@ -269,7 +321,7 @@ export function TopHeader() {
         )}
 
         <nav
-          aria-label="Primary sections"
+          aria-label={ui.nav.ariaLabel}
           className={`relative z-40 flex items-center justify-between rounded-full border px-2 py-1 backdrop-blur-md transition-[transform,opacity,background-color,border-color] duration-300 ease-out motion-reduce:transition-none focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100 ${
             isNavShown
               ? "pointer-events-auto translate-y-0 opacity-100"
@@ -317,9 +369,9 @@ export function TopHeader() {
           {/* Mobile Compact Nav Bar */}
           <div className="flex w-full items-center justify-between md:hidden">
             <span className="pl-3 text-xs font-medium text-[var(--text-secondary)]">
-              Section:{" "}
+              {ui.nav.sectionPrefix}{" "}
               <strong className="font-semibold text-[var(--text-primary)]">
-                {navItems.find((n) => n.id === activeId)?.label ?? "Profile"}
+                {navItems.find((n) => n.id === activeId)?.label ?? ui.nav.items.profile}
               </strong>
             </span>
             <button
@@ -329,19 +381,19 @@ export function TopHeader() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={
-                mobileOpen ? "Close navigation menu" : "Open navigation menu"
+                mobileOpen ? ui.nav.closeMenuAria : ui.nav.openMenuAria
               }
               className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 text-xs font-medium text-[var(--text-primary)]"
             >
               {mobileOpen ? (
                 <>
                   <X className="h-4 w-4" aria-hidden="true" />
-                  Close
+                  {ui.nav.close}
                 </>
               ) : (
                 <>
                   <Menu className="h-4 w-4" aria-hidden="true" />
-                  Menu
+                  {ui.nav.menu}
                 </>
               )}
             </button>
@@ -364,7 +416,7 @@ export function TopHeader() {
             >
               <div className="mb-2 flex items-center justify-between border-b border-[var(--border-hairline)] pb-2">
                 <span className="font-mono-code pl-1 text-xs font-medium text-[var(--text-secondary)]">
-                  Navigate
+                  {ui.nav.navigate}
                 </span>
                 <button
                   type="button"
@@ -372,11 +424,11 @@ export function TopHeader() {
                     setMobileOpen(false);
                     menuButtonRef.current?.focus();
                   }}
-                  aria-label="Close navigation menu"
+                  aria-label={ui.nav.closeMenuAria}
                   className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 text-xs font-medium text-[var(--text-primary)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
-                  Close
+                  {ui.nav.close}
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-1.5">

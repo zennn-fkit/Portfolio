@@ -3,17 +3,22 @@
 import { useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, Mail, MapPin, Send } from "lucide-react";
-import { cvData, isPlaceholderUrl } from "@/data/cv";
+import { isPlaceholderUrl } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 
 interface FormErrors {
-  name?: string;
-  email?: string;
-  message?: string;
+  name?: "nameError";
+  email?: "emailError";
+  message?: "messageError";
 }
 
 export function ContactSection() {
-  const { contact } = cvData;
+  const { locale } = useLanguage();
+  const { contact } = getCvData(locale);
+  const ui = uiDictionary[locale];
   const reduced = useReducedMotion();
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
@@ -40,24 +45,26 @@ export function ContactSection() {
     try {
       await navigator.clipboard.writeText(contact.email);
       setCopiedEmail(true);
-      setCopyFeedback("Email address copied to clipboard.");
+      setCopyFeedback(ui.contact.copyEmailFeedback);
       window.setTimeout(() => setCopiedEmail(false), 2200);
     } catch {
       setCopiedEmail(false);
       setCopyFeedback("");
-      setCopyError("Copy failed. Please select and copy the text manually.");
+      setCopyError(ui.contact.copyFailed);
     }
   };
 
-  const validateField = (field: keyof FormErrors): string | undefined => {
+  const validateField = (
+    field: keyof FormErrors
+  ): FormErrors[typeof field] | undefined => {
     if (field === "name" && name.trim().length < 2) {
-      return "Please enter your name (at least 2 characters).";
+      return "nameError";
     }
     if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      return "Please enter a valid email address.";
+      return "emailError";
     }
     if (field === "message" && message.trim().length < 10) {
-      return "Please enter a short message (at least 10 characters).";
+      return "messageError";
     }
     return undefined;
   };
@@ -77,9 +84,9 @@ export function ContactSection() {
     const nameError = validateField("name");
     const emailError = validateField("email");
     const messageError = validateField("message");
-    if (nameError) next.name = nameError;
-    if (emailError) next.email = emailError;
-    if (messageError) next.message = messageError;
+    if (nameError) next.name = "nameError";
+    if (emailError) next.email = "emailError";
+    if (messageError) next.message = "messageError";
     return next;
   };
 
@@ -102,12 +109,12 @@ export function ContactSection() {
     setPrepared(true);
   };
 
-  const formattedMessage = `Subject: Portfolio Inquiry from ${name.trim()}\nFrom: ${name.trim()} (${email.trim()})\n\n${message.trim()}`;
+  const formattedMessage = `${ui.contact.subjectPrefix} ${name.trim()}\n${ui.contact.fromPrefix}: ${name.trim()} (${email.trim()})\n\n${message.trim()}`;
 
   const mailtoHref = `mailto:${contact.email}?subject=${encodeURIComponent(
-    `Portfolio Inquiry from ${name.trim() || "Visitor"}`
+    `${ui.contact.subjectPrefix} ${name.trim() || ui.contact.visitorFallback}`
   )}&body=${encodeURIComponent(
-    `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
+    `${ui.contact.fromPrefix}: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
   )}`;
 
   const handleCopyFormatted = async () => {
@@ -115,12 +122,12 @@ export function ContactSection() {
     try {
       await navigator.clipboard.writeText(formattedMessage);
       setCopiedMessage(true);
-      setCopyFeedback("Formatted message copied to clipboard.");
+      setCopyFeedback(ui.contact.copyMessageFeedback);
       window.setTimeout(() => setCopiedMessage(false), 2200);
     } catch {
       setCopiedMessage(false);
       setCopyFeedback("");
-      setCopyError("Copy failed. Please select and copy the text manually.");
+      setCopyError(ui.contact.copyFailed);
     }
   };
 
@@ -157,7 +164,7 @@ export function ContactSection() {
             id="contact-heading"
             className="font-editorial text-[clamp(2.125rem,8vw,2.75rem)] tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl lg:text-[clamp(3rem,3.6vw,4.25rem)]"
           >
-            Let&apos;s Work Together
+            {ui.contact.heading}
           </h2>
         </div>
 
@@ -166,12 +173,12 @@ export function ContactSection() {
           <div className="surface-card min-w-0 flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5 2xl:p-10 2k:p-11">
             <div className="space-y-5">
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                Open to telecommunication, network, embedded IoT, and DevOps internships, laboratory collaborations, and infrastructure projects.
+                {ui.contact.intro}
               </p>
 
               <div className="rounded-2xl bg-[var(--surface-subtle)] p-4">
                 <span className="font-mono-code text-xs text-[var(--text-secondary)]">
-                  DIRECT EMAIL
+                  {ui.contact.directEmail}
                 </span>
                 <p className="mt-1 break-all text-sm font-semibold text-[var(--text-primary)]">
                   {contact.email}
@@ -195,7 +202,7 @@ export function ContactSection() {
                           className="h-3.5 w-3.5 text-[var(--accent-signal)]"
                           aria-hidden="true"
                         />
-                        <span>Copied</span>
+                        <span>{ui.contact.copied}</span>
                       </motion.span>
                     ) : (
                       <motion.span
@@ -207,7 +214,7 @@ export function ContactSection() {
                         className="inline-flex items-center gap-2"
                       >
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copy Email</span>
+                        <span>{ui.contact.copyEmail}</span>
                       </motion.span>
                     )}
                   </button>
@@ -218,7 +225,7 @@ export function ContactSection() {
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 text-xs font-medium text-[var(--text-secondary)]"
                     >
                       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Email setup pending</span>
+                      <span>{ui.contact.emailPending}</span>
                     </span>
                   ) : (
                     <a
@@ -230,7 +237,7 @@ export function ContactSection() {
                       }}
                     >
                       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Open Mail App</span>
+                      <span>{ui.contact.openMailApp}</span>
                     </a>
                   )}
                 </div>
@@ -253,7 +260,7 @@ export function ContactSection() {
                       <span className="truncate">{contact.githubHandle}</span>
                     </span>
                     <span className="font-mono-code shrink-0 text-xs">
-                      Pending
+                      {ui.contact.pending}
                     </span>
                   </div>
                 ) : (
@@ -275,7 +282,7 @@ export function ContactSection() {
                       <span className="truncate">{contact.linkedinHandle}</span>
                     </span>
                     <span className="font-mono-code shrink-0 text-xs">
-                      Pending
+                      {ui.contact.pending}
                     </span>
                   </div>
                 ) : (
@@ -329,10 +336,10 @@ export function ContactSection() {
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h3 className="font-editorial text-3xl text-[var(--text-primary)]">
-                  Message Prepared
+                  {ui.contact.preparedTitle}
                 </h3>
                 <p className="max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-                  Thank you, {name.trim()}. Because this static site has no backend server, dispatch your message through your email app or copy the formatted text below to paste into webmail.
+                  {ui.contact.preparedDescription(name.trim())}
                 </p>
 
                 <pre className="surface-subtle w-full overflow-x-auto whitespace-pre-wrap rounded-2xl p-4 font-mono-code text-xs leading-relaxed text-[var(--text-primary)]">
@@ -346,7 +353,7 @@ export function ContactSection() {
                       className="surface-subtle inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-medium text-[var(--text-secondary)]"
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />
-                      <span>Email setup pending</span>
+                      <span>{ui.contact.emailPending}</span>
                     </span>
                   ) : (
                     <a
@@ -358,7 +365,7 @@ export function ContactSection() {
                       }}
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />
-                      Send via Email Client
+                      {ui.contact.sendViaEmail}
                     </a>
                   )}
                   <button
@@ -379,7 +386,7 @@ export function ContactSection() {
                           className="h-4 w-4 text-[var(--accent-signal)]"
                           aria-hidden="true"
                         />
-                        <span>Copied Message</span>
+                        <span>{ui.contact.copiedMessage}</span>
                       </motion.span>
                     ) : (
                       <motion.span
@@ -391,7 +398,7 @@ export function ContactSection() {
                         className="inline-flex items-center gap-2"
                       >
                         <Copy className="h-4 w-4" aria-hidden="true" />
-                        <span>Copy Message</span>
+                        <span>{ui.contact.copyMessage}</span>
                       </motion.span>
                     )}
                   </button>
@@ -400,14 +407,14 @@ export function ContactSection() {
                     onClick={handleEditMessage}
                     className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-[var(--text-secondary)] underline underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
                   >
-                    Edit
+                    {ui.contact.edit}
                   </button>
                   <button
                     type="button"
                     onClick={handleResetForm}
                     className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                   >
-                    Clear
+                    {ui.contact.clear}
                   </button>
                 </div>
                 {copyError && (
@@ -439,7 +446,7 @@ export function ContactSection() {
                     htmlFor="contact-name"
                     className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
                   >
-                    Your Name
+                    {ui.contact.yourName}
                     <span aria-hidden="true" className="ml-0.5 text-[var(--accent-signal)]">
                       *
                     </span>
@@ -463,7 +470,7 @@ export function ContactSection() {
                     aria-describedby={
                       errors.name ? "contact-name-error" : undefined
                     }
-                    placeholder="Your name"
+                    placeholder={ui.contact.yourNamePlaceholder}
                     style={{
                       borderColor: errors.name
                         ? "var(--text-error)"
@@ -483,7 +490,7 @@ export function ContactSection() {
                         style={{ color: "var(--text-error)" }}
                         className="mt-1.5 text-xs font-medium"
                       >
-                        {errors.name}
+                        {ui.contact[errors.name]}
                       </motion.p>
                     )}
                   </AnimatePresence>
@@ -494,7 +501,7 @@ export function ContactSection() {
                     htmlFor="contact-email"
                     className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
                   >
-                    Email Address
+                    {ui.contact.emailAddress}
                     <span aria-hidden="true" className="ml-0.5 text-[var(--accent-signal)]">
                       *
                     </span>
@@ -518,7 +525,7 @@ export function ContactSection() {
                     aria-describedby={
                       errors.email ? "contact-email-error" : undefined
                     }
-                    placeholder="name@domain.com"
+                    placeholder={ui.contact.emailPlaceholder}
                     style={{
                       borderColor: errors.email
                         ? "var(--text-error)"
@@ -538,7 +545,7 @@ export function ContactSection() {
                         style={{ color: "var(--text-error)" }}
                         className="mt-1.5 text-xs font-medium"
                       >
-                        {errors.email}
+                        {ui.contact[errors.email]}
                       </motion.p>
                     )}
                   </AnimatePresence>
@@ -549,7 +556,7 @@ export function ContactSection() {
                     htmlFor="contact-message"
                     className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
                   >
-                    Message
+                    {ui.contact.messageLabel}
                     <span aria-hidden="true" className="ml-0.5 text-[var(--accent-signal)]">
                       *
                     </span>
@@ -572,7 +579,7 @@ export function ContactSection() {
                     aria-describedby={
                       errors.message ? "contact-message-error" : undefined
                     }
-                    placeholder="Share details about an internship, network lab collaboration, or project inquiry..."
+                    placeholder={ui.contact.messagePlaceholder}
                     style={{
                       borderColor: errors.message
                         ? "var(--text-error)"
@@ -592,7 +599,7 @@ export function ContactSection() {
                         style={{ color: "var(--text-error)" }}
                         className="mt-1.5 text-xs font-medium"
                       >
-                        {errors.message}
+                        {ui.contact[errors.message]}
                       </motion.p>
                     )}
                   </AnimatePresence>
@@ -608,10 +615,10 @@ export function ContactSection() {
                     }}
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
-                    Prepare Message
+                    {ui.contact.prepareButton}
                   </button>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Prepares a formatted email draft to copy or open in your mail app (static site, no backend).
+                    {ui.contact.staticNote}
                   </p>
                 </div>
                 </motion.form>

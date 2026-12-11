@@ -9,9 +9,14 @@ import {
   useSpring,
 } from "framer-motion";
 import { GraduationCap } from "lucide-react";
-import { cvData } from "@/data/cv";
+import { getCvData } from "@/data/cv-locale";
+import { uiDictionary } from "@/data/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export function EducationSection() {
+  const { locale } = useLanguage();
+  const cvData = getCvData(locale);
+  const ui = uiDictionary[locale];
   const prefersReducedMotion = Boolean(useReducedMotion());
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -87,10 +92,10 @@ export function EducationSection() {
             id="education-heading"
             className="font-editorial text-[clamp(2.125rem,8vw,2.75rem)] tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl lg:text-[clamp(3rem,3.6vw,4.25rem)]"
           >
-            Academic Foundation
+            {ui.education.heading}
           </h2>
           <p className="max-w-sm text-sm text-[var(--text-secondary)]">
-            Structured coursework and laboratory grounding in telecommunication systems and network infrastructure.
+            {ui.education.subtitle}
           </p>
         </div>
 
@@ -104,7 +109,7 @@ export function EducationSection() {
 
           <div className="education-timeline-list">
             {cvData.education.map((edu) => {
-              const isOngoing = /present/i.test(edu.period);
+              const isOngoing = /present|sekarang/i.test(edu.period);
               return (
                 <article
                   key={edu.id}
