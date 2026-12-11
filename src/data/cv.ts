@@ -207,7 +207,7 @@ export const cvData: {
       },
     ],
     socials: {
-      github: "",
+      github: "https://github.com/zennn-fkit",
       linkedin: "https://www.linkedin.com/in/tyo-sadira-zahir/",
       instagram: "https://www.instagram.com/tyo_sadira_zahir_/",
       email: "tyo.sadira78@gmail.com",
@@ -609,8 +609,8 @@ export const cvData: {
 
   contact: {
     email: "tyo.sadira78@gmail.com",
-    githubHandle: "GitHub profile pending",
-    githubUrl: "",
+    githubHandle: "zennn-fkit",
+    githubUrl: "https://github.com/zennn-fkit",
     linkedinHandle: "in/tyo-sadira-zahir",
     linkedinUrl: "https://www.linkedin.com/in/tyo-sadira-zahir/",
     cityOnly: "Kota Semarang, Indonesia",
