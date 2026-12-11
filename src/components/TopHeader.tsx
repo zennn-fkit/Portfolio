@@ -41,10 +41,9 @@ export function TopHeader() {
   const [clockText, setClockText] = useState("WIB --:--");
   const [activeId, setActiveId] = useState("profile");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [navVisible, setNavVisible] = useState(true);
-  const lastScrollYRef = useRef(0);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const scrollVerifyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const formatClock = () => {
@@ -113,47 +112,63 @@ export function TopHeader() {
   }, []);
 
   useEffect(() => {
-    lastScrollYRef.current = Math.max(0, window.scrollY);
-    let rafId = 0;
-
-    const updateNavVisibility = () => {
-      rafId = 0;
-      if (mobileOpen) {
-        setNavVisible(true);
-        return;
-      }
-
-      const currentY = Math.max(0, window.scrollY);
-      const delta = currentY - lastScrollYRef.current;
-
-      if (currentY <= 72) {
-        setNavVisible(true);
-        lastScrollYRef.current = currentY;
-        return;
-      }
-
-      if (delta > 8) {
-        setNavVisible(false);
-        lastScrollYRef.current = currentY;
-      } else if (delta < -6) {
-        setNavVisible(true);
-        lastScrollYRef.current = currentY;
-      }
-    };
-
-    const onScroll = () => {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(updateNavVisibility);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
+      if (scrollVerifyTimerRef.current !== null) {
+        window.clearTimeout(scrollVerifyTimerRef.current);
+      }
     };
-  }, [mobileOpen]);
+  }, []);
 
-  const isNavShown = navVisible || mobileOpen;
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    id: string,
+    closeMobile = false
+  ) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    event.preventDefault();
+    setActiveId(id);
+    if (closeMobile) {
+      setMobileOpen(false);
+    }
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const behavior: ScrollBehavior = prefersReduced ? "auto" : "smooth";
+
+    if (window.location.hash !== `#${id}`) {
+      window.history.pushState(null, "", `#${id}`);
+    }
+
+    target.scrollIntoView({ behavior, block: "start" });
+
+    // Re-align once after long smooth-scroll settles if above-fold sections shifted height
+    if (scrollVerifyTimerRef.current !== null) {
+      window.clearTimeout(scrollVerifyTimerRef.current);
+    }
+    const cancelVerify = () => {
+      if (scrollVerifyTimerRef.current !== null) {
+        window.clearTimeout(scrollVerifyTimerRef.current);
+        scrollVerifyTimerRef.current = null;
+      }
+      window.removeEventListener("wheel", cancelVerify);
+      window.removeEventListener("touchstart", cancelVerify);
+    };
+    window.addEventListener("wheel", cancelVerify, { passive: true, once: true });
+    window.addEventListener("touchstart", cancelVerify, { passive: true, once: true });
+
+    scrollVerifyTimerRef.current = window.setTimeout(() => {
+      scrollVerifyTimerRef.current = null;
+      window.removeEventListener("wheel", cancelVerify);
+      window.removeEventListener("touchstart", cancelVerify);
+      const rect = target.getBoundingClientRect();
+      if (Math.abs(rect.top - 88) > 48) {
+        target.scrollIntoView({ behavior, block: "start" });
+      }
+    }, 950);
+  };
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -304,11 +319,7 @@ export function TopHeader() {
       </header>
 
       {/* Sticky Floating Navigation Pill (Direct sibling of <main> so sticky holds on scroll) */}
-      <div
-        className={`no-print sticky top-3 z-40 mx-auto w-full max-w-4xl px-4 sm:px-6 2xl:max-w-[960px] 2k:max-w-[1040px] ${
-          isNavShown ? "pointer-events-auto" : "pointer-events-none"
-        }`}
-      >
+      <div className="no-print sticky top-3 z-40 mx-auto w-full max-w-4xl px-4 sm:px-6 2xl:max-w-[960px] 2k:max-w-[1040px]">
         {mobileOpen && (
           <div
             aria-hidden="true"
@@ -322,11 +333,7 @@ export function TopHeader() {
 
         <nav
           aria-label={ui.nav.ariaLabel}
-          className={`relative z-40 flex items-center justify-between rounded-full border px-2 py-1 backdrop-blur-md transition-[transform,opacity,background-color,border-color] duration-300 ease-out motion-reduce:transition-none focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100 ${
-            isNavShown
-              ? "pointer-events-auto translate-y-0 opacity-100"
-              : "pointer-events-none -translate-y-[calc(100%+1.25rem)] opacity-0"
-          }`}
+          className="relative z-40 flex items-center justify-between rounded-full border px-2 py-1 backdrop-blur-md transition-[background-color,border-color] duration-300 ease-out motion-reduce:transition-none"
           style={{
             backgroundColor: "var(--nav-glass-bg)",
             borderColor: "var(--nav-glass-border)",
@@ -341,7 +348,7 @@ export function TopHeader() {
                   key={item.id}
                   href={`#${item.id}`}
                   aria-current={isActive ? "location" : undefined}
-                  onClick={() => setActiveId(item.id)}
+                  onClick={(e) => handleNavClick(e, item.id)}
                   className="relative inline-flex min-h-[44px] items-center justify-center rounded-full px-2.5 text-xs font-medium transition-colors lg:px-3.5"
                   style={{
                     color: isActive
@@ -439,10 +446,7 @@ export function TopHeader() {
                     key={item.id}
                     href={`#${item.id}`}
                     aria-current={isActive ? "location" : undefined}
-                    onClick={() => {
-                      setActiveId(item.id);
-                      setMobileOpen(false);
-                    }}
+                    onClick={(e) => handleNavClick(e, item.id, true)}
                     className={`flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3 text-sm font-medium text-[var(--text-primary)] transition-colors ${
                       isActive
                         ? "surface-subtle font-semibold"
