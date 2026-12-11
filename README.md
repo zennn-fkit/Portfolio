@@ -66,7 +66,5 @@ npm run build
 ## Contact
 
 - Email: [tyo.sadira78@gmail.com](mailto:tyo.sadira78@gmail.com)
-- LinkedIn: [linkedin.com/in/tyo-sadira-zahir](https://www.linkedin.com/in/tyo-sadira-zahir/)
 - GitHub: [github.com/zennn-fkit](https://github.com/zennn-fkit)
-- Instagram: [instagram.com/tyo_sadira_zahir_](https://www.instagram.com/tyo_sadira_zahir_/)
 - Live Portfolio: [tyosadira.vercel.app](https://tyosadira.vercel.app)

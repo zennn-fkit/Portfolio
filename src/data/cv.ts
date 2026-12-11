@@ -208,8 +208,8 @@ export const cvData: {
     ],
     socials: {
       github: "",
-      linkedin: "",
-      instagram: "",
+      linkedin: "https://www.linkedin.com/in/tyo-sadira-zahir/",
+      instagram: "https://www.instagram.com/tyo_sadira_zahir_/",
       email: "tyo.sadira78@gmail.com",
     },
   },
@@ -611,8 +611,8 @@ export const cvData: {
     email: "tyo.sadira78@gmail.com",
     githubHandle: "GitHub profile pending",
     githubUrl: "",
-    linkedinHandle: "LinkedIn profile pending",
-    linkedinUrl: "",
+    linkedinHandle: "in/tyo-sadira-zahir",
+    linkedinUrl: "https://www.linkedin.com/in/tyo-sadira-zahir/",
     cityOnly: "Kota Semarang, Indonesia",
     privacyNote:
       "Public safety note: Only email and city-level location are published here. Phone number, home street address, and private ID numbers stay excluded.",
