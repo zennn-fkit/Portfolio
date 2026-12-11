@@ -124,19 +124,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               <button
                 ref={closeButtonRef}
                 type="button"
-                onMouseDown={(e) => {
-            backdropMouseDownRef.current = e.target === e.currentTarget;
-          }}
-          onClick={(e) => {
-            if (backdropMouseDownRef.current && e.target === e.currentTarget) {
-              onClose();
-            }
-            backdropMouseDownRef.current = false;
-          }}
+                onClick={onClose}
                 aria-label={ui.projectModal.closeAria}
                 className="surface-subtle inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-4 w-4 pointer-events-none" aria-hidden="true" />
               </button>
             </div>
 
